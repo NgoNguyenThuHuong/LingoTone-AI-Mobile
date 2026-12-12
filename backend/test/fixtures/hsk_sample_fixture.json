@@ -1,0 +1,24 @@
+{
+  "isTestFixture": true,
+  "note": "Small synthetic test fixture only. Do NOT use as production HSK dataset.",
+  "items": [
+    {
+      "hanzi": "你好",
+      "pinyin": "nǐ hǎo",
+      "level": 1,
+      "radicals": "亻",
+      "strokes": 13,
+      "vi": "xin chào",
+      "translations": { "eng": ["hello", "hi"] }
+    },
+    {
+      "hanzi": "谢谢",
+      "pinyin": "xiè xie",
+      "level": 1,
+      "radicals": "讠",
+      "strokes": 24,
+      "vi": "cảm ơn",
+      "translations": { "eng": ["thank you"] }
+    }
+  ]
+}

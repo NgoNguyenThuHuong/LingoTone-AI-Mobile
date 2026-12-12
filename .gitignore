@@ -52,6 +52,7 @@ app.*.map.json
 .env
 .env.*
 *.env
+!.env.example
 android/key.properties
 android/app/google-services.json
 *.jks
@@ -59,3 +60,9 @@ android/app/google-services.json
 
 # VS Code local settings
 .vscode/
+
+# Backend Dart & Database local artifacts
+backend/.dart_tool/
+backend/build/
+backend/.env
+database/.env

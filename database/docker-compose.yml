@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: lingotone_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lingotone}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lingotone_local_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-lingotone_dev}
+      TZ: UTC
+    ports:
+      # Bind strictly to localhost so PostgreSQL is never exposed externally
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - lingotone_pgdata:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lingotone} -d ${POSTGRES_DB:-lingotone_dev}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  lingotone_pgdata:
