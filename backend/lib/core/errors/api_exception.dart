@@ -25,15 +25,14 @@ class ApiException implements Exception {
     required String code,
   }) => ApiException(statusCode: 401, code: code, message: message);
 
-  factory ApiException.forbidden([
-    String message = 'Forbidden.',
-    String code = 'FORBIDDEN',
-  ]) => ApiException(statusCode: 403, code: code, message: message);
+  factory ApiException.forbidden([String message = 'Forbidden.']) =>
+      ApiException(statusCode: 403, code: 'FORBIDDEN', message: message);
 
-  factory ApiException.notFound([
-    String message = 'Resource not found.',
-    String code = 'NOT_FOUND',
-  ]) => ApiException(statusCode: 404, code: code, message: message);
+  factory ApiException.forbiddenCode(String message, {required String code}) =>
+      ApiException(statusCode: 403, code: code, message: message);
+
+  factory ApiException.notFound(String message, {String code = 'NOT_FOUND'}) =>
+      ApiException(statusCode: 404, code: code, message: message);
 
   factory ApiException.conflict(String message, {String code = 'CONFLICT'}) =>
       ApiException(statusCode: 409, code: code, message: message);
