@@ -1,26 +1,47 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'config/app_config.dart';
-import 'config/routes/app_routes.dart';
+import 'config/routes/app_router.dart';
 import 'config/theme/app_theme.dart';
-import 'features/home/presentation/home_placeholder_page.dart';
+import 'core/providers/core_providers.dart';
+import 'features/auth/presentation/providers/auth_provider.dart';
 
-/// Root widget for LingoTone AI Mobile.
-class LingoToneApp extends StatelessWidget {
-  const LingoToneApp({super.key});
+/// Root widget for LingoTone AI Mobile wired with Riverpod and GoRouter.
+class LingoToneApp extends ConsumerStatefulWidget {
+  const LingoToneApp({super.key, this.autoRestoreSession = true});
+
+  final bool autoRestoreSession;
+
+  @override
+  ConsumerState<LingoToneApp> createState() => _LingoToneAppState();
+}
+
+class _LingoToneAppState extends ConsumerState<LingoToneApp> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.autoRestoreSession) {
+      Future.microtask(() {
+        if (mounted) {
+          ref.read(authControllerProvider.notifier).restoreSession();
+        }
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    final router = ref.watch(appRouterProvider);
+    final themeMode = ref.watch(themeModeProvider);
+
+    return MaterialApp.router(
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
-      initialRoute: AppRoutes.home,
-      routes: {
-        AppRoutes.home: (_) => const HomePlaceholderPage(),
-      },
+      themeMode: themeMode,
+      routerConfig: router,
     );
   }
 }

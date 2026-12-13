@@ -1,12 +1,16 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:lingotone_mobile/app.dart';
 
 void main() {
-  testWidgets('LingoToneApp Phase 0 smoke test', (WidgetTester tester) async {
-    await tester.pumpWidget(const LingoToneApp());
+  testWidgets('LingoToneApp boots with ProviderScope and GoRouter splash', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const ProviderScope(child: LingoToneApp(autoRestoreSession: false)),
+    );
+    await tester.pump();
 
-    expect(find.text('LingoTone AI Mobile'), findsOneWidget);
-    expect(find.textContaining('Phase 0'), findsOneWidget);
+    expect(find.textContaining('LingoTone AI'), findsOneWidget);
   });
 }

@@ -1,36 +1,26 @@
 import 'package:flutter/foundation.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../config/app_config.dart';
 import '../../core/errors/app_exception.dart';
-import '../../core/network/dio_api_client.dart';
-import '../../core/storage/secure_token_storage.dart';
-import '../auth/data/auth_remote_data_source.dart';
+import '../../core/providers/core_providers.dart';
+import '../auth/presentation/providers/auth_provider.dart';
 
-/// Minimal debug-only screen for verifying Google OAuth and real Android SecureStorage persistence.
-class GoogleOAuthDebugPage extends StatefulWidget {
+/// Minimal debug-only screen sharing the single [AuthController] and [TokenStorage] providers.
+class GoogleOAuthDebugPage extends ConsumerStatefulWidget {
   const GoogleOAuthDebugPage({super.key});
 
   @override
-  State<GoogleOAuthDebugPage> createState() => _GoogleOAuthDebugPageState();
+  ConsumerState<GoogleOAuthDebugPage> createState() =>
+      _GoogleOAuthDebugPageState();
 }
 
-class _GoogleOAuthDebugPageState extends State<GoogleOAuthDebugPage> {
+class _GoogleOAuthDebugPageState extends ConsumerState<GoogleOAuthDebugPage> {
   static const String _webClientId = String.fromEnvironment(
     'GOOGLE_WEB_CLIENT_ID',
     defaultValue: '824040835000-3j48pcc70sn9toqo2js1fs31ctsm1nft.apps.googleusercontent.com',
-  );
-
-  late final SecureTokenStorage _storage = SecureTokenStorage();
-  late final DioApiClient _apiClient = DioApiClient(
-    tokenStorage: _storage,
-    baseUrl: AppConfig.apiBaseUrl,
-    environment: AppConfig.environment,
-  );
-  late final AuthRemoteDataSource _authDataSource = AuthRemoteDataSource(
-    apiClient: _apiClient,
-    tokenStorage: _storage,
   );
 
   bool _initialized = false;
@@ -52,12 +42,10 @@ class _GoogleOAuthDebugPageState extends State<GoogleOAuthDebugPage> {
 
   Future<void> _checkStoredSession() async {
     try {
-      final session = await _storage.readSession();
+      final session = await ref.read(tokenStorageProvider).readSession();
       if (!mounted) return;
       if (session == null) {
-        setState(() {
-          _status = 'No stored session in SecureTokenStorage.';
-        });
+        setState(() => _status = 'No stored session in SecureTokenStorage.');
         return;
       }
       setState(() {
@@ -92,26 +80,28 @@ class _GoogleOAuthDebugPageState extends State<GoogleOAuthDebugPage> {
         return;
       }
 
-      final res = await _authDataSource.loginWithGoogle(idToken: idToken);
-      setState(() {
-        _status =
-            'SUCCESS (HTTP 200 via AuthRemoteDataSource)\n'
-            'User ID: ${res.user.id}\n'
-            'Email: ${res.user.email}\n'
-            'Provider: ${res.user.authProvider}\n'
-            'AccessToken: stored (${res.accessToken.length} chars)\n'
-            'RefreshToken: stored (${res.refreshToken.length} chars)\n'
-            'ExpiresIn: ${res.expiresInSeconds}s';
-      });
+      final ok = await ref
+          .read(authControllerProvider.notifier)
+          .loginWithGoogle(idToken: idToken);
+      final authState = ref.read(authControllerProvider);
+      if (ok && authState.user != null) {
+        setState(() {
+          _status =
+              'SUCCESS (HTTP 200 via AuthController)\n'
+              'User ID: ${authState.user!.id}\n'
+              'Email: ${authState.user!.email}\n'
+              'Provider: ${authState.user!.authProvider}';
+        });
+      } else {
+        setState(
+          () => _status = 'Google Sign-In failed: ${authState.errorMessage}',
+        );
+      }
     } on GoogleSignInException catch (e) {
       setState(
         () => _status =
             'GoogleSignInException: ${e.code.name} (${e.description})',
       );
-    } on AppException catch (e) {
-      setState(() => _status = 'Auth Error (${e.statusCode}): ${e.message}');
-    } catch (e) {
-      setState(() => _status = 'Error: $e');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -125,21 +115,19 @@ class _GoogleOAuthDebugPageState extends State<GoogleOAuthDebugPage> {
     });
     try {
       final ts = DateTime.now().microsecondsSinceEpoch;
-      final res = await _authDataSource.register(
-        email: 'android_ss_$ts@lingotone.test',
-        password: 'Password123!',
-        displayName: 'Android SecureStorage Tester',
-      );
+      final ok = await ref
+          .read(authControllerProvider.notifier)
+          .register(
+            email: 'android_ss_$ts@lingotone.test',
+            password: 'Password123!',
+            displayName: 'Android SecureStorage Tester',
+          );
+      final authState = ref.read(authControllerProvider);
       setState(() {
-        _status =
-            'TEST_REGISTER_SAVED\n'
-            'User ID: ${res.user.id}\n'
-            'AccessToken: stored (${res.accessToken.length} chars)';
+        _status = ok
+            ? 'TEST_REGISTER_SAVED\nUser ID: ${authState.user?.id}'
+            : 'Register Error: ${authState.errorMessage}';
       });
-    } on AppException catch (e) {
-      setState(
-        () => _status = 'Register Error (${e.statusCode}): ${e.message}',
-      );
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -149,7 +137,7 @@ class _GoogleOAuthDebugPageState extends State<GoogleOAuthDebugPage> {
     if (!kDebugMode || _loading) return;
     setState(() => _loading = true);
     try {
-      final me = await _authDataSource.getCurrentUser();
+      final me = await ref.read(authRemoteDataSourceProvider).getCurrentUser();
       setState(() {
         _status = 'PROTECTED_ME_OK (HTTP 200)\nUser ID: ${me['userId']}';
       });
@@ -166,7 +154,7 @@ class _GoogleOAuthDebugPageState extends State<GoogleOAuthDebugPage> {
     if (!kDebugMode || _loading) return;
     setState(() => _loading = true);
     try {
-      await _authDataSource.logout();
+      await ref.read(authControllerProvider.notifier).logout();
       await _ensureInitialized();
       await GoogleSignIn.instance.signOut();
       setState(() {
@@ -181,6 +169,7 @@ class _GoogleOAuthDebugPageState extends State<GoogleOAuthDebugPage> {
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authControllerProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Debug: Auth & SecureStorage')),
       body: SingleChildScrollView(
@@ -189,7 +178,7 @@ class _GoogleOAuthDebugPageState extends State<GoogleOAuthDebugPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Backend: ${AppConfig.apiBaseUrl}',
+              'Backend: ${AppConfig.apiBaseUrl} | State: ${authState.status.name}',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
