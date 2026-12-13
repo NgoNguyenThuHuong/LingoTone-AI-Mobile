@@ -7,7 +7,12 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  cryptography: ^2.9.0
+  dart_jsonwebtoken: ^3.4.1
+  http: ^1.7.0
   postgres: ^3.7.1
+  shelf: ^1.4.3
+  shelf_router: ^1.1.5
 
 dev_dependencies:
   lints: ^5.1.1
