@@ -31,3 +31,30 @@ Middleware authMiddleware(JwtService jwtService) {
     };
   };
 }
+
+/// Attaches verified `userId`/`email` if a `Bearer` header is present; allows unauthenticated requests through.
+Middleware optionalAuthMiddleware(JwtService jwtService) {
+  return (Handler innerHandler) {
+    return (Request request) async {
+      final header = request.headers['authorization'];
+      if (header == null || header.trim().isEmpty) {
+        return innerHandler(request);
+      }
+      if (!header.startsWith('Bearer ')) {
+        throw ApiException.unauthorized('Invalid authorization header format.');
+      }
+      final token = header.substring('Bearer '.length).trim();
+      if (token.isEmpty) {
+        throw ApiException.unauthorized('Empty Bearer authorization token.');
+      }
+      final claims = jwtService.verifyAccessToken(token);
+      final updated = request.change(
+        context: {
+          authContextUserIdKey: claims.userId,
+          authContextEmailKey: claims.email,
+        },
+      );
+      return innerHandler(updated);
+    };
+  };
+}
