@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../config/app_config.dart';
+import '../../auth_debug/google_oauth_debug_page.dart';
 
 /// Temporary Phase 0 landing screen verifying the Flutter shell boots cleanly.
 class HomePlaceholderPage extends StatelessWidget {
@@ -42,6 +44,20 @@ class HomePlaceholderPage extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
+              if (kDebugMode) ...[
+                const SizedBox(height: 20),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const GoogleOAuthDebugPage(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.bug_report_outlined),
+                  label: const Text('Debug: Sign in with Google'),
+                ),
+              ],
             ],
           ),
         ),
