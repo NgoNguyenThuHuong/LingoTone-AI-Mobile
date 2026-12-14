@@ -1,112 +1,59 @@
 # Hướng dẫn xử lý sự cố môi trường (Troubleshooting) — LingoTone AI Mobile
 
-Tài liệu này ghi nhận **các lỗi môi trường thực tế đã gặp và cách khắc phục đã kiểm chứng** trong quá trình thiết lập và chạy dự án **LingoTone AI Mobile** (Flutter `3.50.1` / Dart `3.14.0` / Android SDK `36.0.0` / OpenJDK `25.0.4` / Gradle `9.5.0` trên Windows).
+Tài liệu này ghi nhận **các lỗi môi trường thực tế đã gặp và cách khắc phục đã kiểm chứng** trong quá trình phát triển **LingoTone AI Mobile** (Phase 0.1 đến Phase 1.5).
 
-> Chỉ ghi nhận nguyên nhân và giải pháp đã kiểm chứng thực tế, không suy đoán.
+> Chỉ ghi nhận nguyên nhân và giải pháp đã kiểm chứng thực tế; **không** hướng dẫn cấp `Full Control` cho `Everyone` và **không** tắt toàn bộ bảo mật hệ thống.
 
 ---
 
-## 1. Lỗi Flutter / Dart CLI bị treo vô hạn (`shared.bat` startup lock)
-
-### Triệu chứng
-- Chạy `flutter --version`, `flutter analyze`, `flutter test`, `dart format`, `dart analyze` bị treo không có output đến khi timeout.
-- File `E:\src\flutter\bin\cache\flutter.bat.lock` tồn tại với kích thước `0` bytes.
-
-### Nguyên nhân gốc đã xác minh
-- Cả `flutter.bat` và `dart.bat` đều gọi `bin/internal/shared.bat`.
-- Đoạn `:acquire_lock` trong `shared.bat` thực hiện:
-  ```bat
-  2>NUL (
-    CALL :subroutine %* 2>&3 9> "%cache_dir%\flutter.bat.lock" || GOTO acquire_lock
-  )
+## 1. PowerShell chặn chạy script `.ps1` (`ExecutionPolicy`)
+- **Triệu chứng:** Chạy `.\scripts\check-environment.ps1` báo `running scripts is disabled on this system`.
+- **Cách khắc phục:** Chạy kèm `-ExecutionPolicy Bypass`:
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\scripts\check-environment.ps1
   ```
-- Khi terminal/sandbox chạy ở chế độ không có quyền ghi vào thư mục cài đặt Flutter SDK (ví dụ `E:\src\flutter\bin\cache`), lệnh `9> "%cache_dir%\flutter.bat.lock"` bị `Access to the path ... is denied`, lỗi bị ẩn bởi `2>NUL`, và vòng lặp `GOTO acquire_lock` chạy vô hạn.
 
-### Cách khắc phục đã kiểm chứng
-1. Kiểm tra xem có tiến trình `dart` / `flutter` / `java` nào đang chạy thật hay không (`Get-Process`).
-2. Đảm bảo tài khoản Windows hiện tại có quyền ghi (Modify) vào thư mục Flutter SDK (`<FLUTTER_ROOT>\bin\cache`), và chạy lệnh Flutter/Dart trong terminal có quyền ghi vào `<FLUTTER_ROOT>` (hoặc ngoài sandbox hạn chế đường dẫn SDK).
-3. **Không xóa `pubspec.lock`** để xử lý lỗi startup lock này.
-4. Chỉ xóa `flutter.bat.lock` khi đã xác nhận không còn tiến trình Flutter/Dart hợp lệ nào đang giữ lock.
-
----
-
-## 2. Lỗi `flutter test` bị treo ở Widget Test có `AuthController.logout()` hoặc Platform Channel
-
-### Triệu chứng
-- `flutter test` chạy qua các unit test đầu tiên nhưng treo vô hạn ở widget test gọi `controller.logout()` hoặc `restoreSession()`.
-
-### Nguyên nhân gốc đã xác minh
-- `FlutterSecureStorage` sử dụng `MethodChannel` native Android/iOS.
-- Trong môi trường `flutter test` trên host (không có thiết bị Android), `MethodChannel` không có handler nếu không mock `SecureTokenStorage` hoặc override method gọi `SecureTokenStorage`, khiến `await` chờ phản hồi platform channel vô hạn.
-
-### Cách khắc phục đã kiểm chứng
-- Trong `unit/widget test`, dùng `ProviderContainer(overrides: [...])` hoặc `ProviderScope(overrides: [...])` với `FakeSecureTokenStorage` / `_TestAuthController` đã override đầy đủ các method async (`logout()`, `restoreSession()`, `login()`), không để widget test gọi vào `FlutterSecureStorage` thật hoặc network thật.
-
----
+## 2. Flutter / Dart CLI bị treo vô hạn (`shared.bat` startup lock)
+- **Nguyên nhân thực tế:** `bin/internal/shared.bat` mở ghi `<FLUTTER_ROOT>\bin\cache\flutter.bat.lock` (`9>`). Nếu chạy trong môi trường không có quyền ghi vào `<FLUTTER_ROOT>\bin\cache`, `2>NUL` ẩn lỗi `Access denied` và vòng lặp `GOTO acquire_lock` treo vô hạn.
+- **Cách khắc phục:** Cấp quyền ghi (`Modify`) cho đúng user Windows của bạn trên `<FLUTTER_ROOT>\bin\cache`, hoặc cài Flutter ở thư mục user có quyền ghi (ví dụ `C:\src\flutter`). **Không** xóa `pubspec.lock`; chỉ xóa `flutter.bat.lock` khi đã xác nhận không còn tiến trình `dart`/`flutter` nào đang chạy.
 
 ## 3. Lỗi phân quyền NTFS trong Flutter SDK (`buildOutputCleanup` / Gradle cache)
+- **Triệu chứng:** `flutter build apk --debug` báo `AccessDeniedException` tại `<FLUTTER_ROOT>\packages\flutter_tools\gradle\.gradle`.
+- **Cách khắc phục:** Sao lưu ACL (`icacls ... /save`), cấp quyền `Modify` cho đúng tài khoản Windows hiện tại trên `<FLUTTER_ROOT>\packages\flutter_tools\gradle` (không cấp `Everyone`), chuyển ownership nếu cần và xóa cache `buildOutputCleanup` bị khóa.
 
-### Triệu chứng
-- `flutter build apk --debug` hoặc Gradle báo `AccessDeniedException` tại `<FLUTTER_ROOT>\packages\flutter_tools\gradle\.gradle`.
-
-### Nguyên nhân gốc đã xác minh
-- Do quyền NTFS / ownership trên thư mục Gradle cache bên trong Flutter SDK không thuộc user Windows hiện tại.
-
-### Cách khắc phục đã kiểm chứng
-- Sao lưu ACL trước khi chỉnh sửa (`icacls ... /save`).
-- Cấp quyền `Modify` cho đúng user Windows hiện tại (ví dụ `ngo24`) trên `<FLUTTER_ROOT>\packages\flutter_tools\gradle`, chuyển ownership nếu cần, và xóa cache `buildOutputCleanup` bị khóa.
-- **Không** cấp `Full Control` cho `Everyone`, **không** đổi quyền toàn bộ ổ đĩa, **không** tắt Windows Defender.
-
----
-
-## 4. Lỗi Gradle: `IllegalStateException: The settings are not yet available for build` / `kotlin.incremental`
-
-### Triệu chứng
-- Build APK Debug trên Android với OpenJDK 25.0.4 và Gradle 9.5.0 có thể gặp lỗi incremental Kotlin compilation hoặc cache Gradle.
-
-### Cách khắc phục đã kiểm chứng
-- Cấu hình trong `android/gradle.properties` của dự án (đã đồng bộ trên Git):
-  - `kotlin.incremental=false` (workaround cho môi trường JDK 25 / Kotlin hiện tại).
-- Nếu đổi JDK cho riêng Flutter mà không ảnh hưởng toàn hệ thống:
+## 4. Lỗi Gradle / JDK / Android SDK Licenses
+- **Gradle cache / Kotlin:** Dự án đã bật sẵn `kotlin.incremental=false` trong `android/gradle.properties`.
+- **JDK:** Nếu cần trỏ riêng JDK cho Flutter:
   ```powershell
-  flutter config --jdk-dir="E:\Android\Android Studio\jbr"
+  flutter config --jdk-dir="<PATH_TO_ANDROID_STUDIO>\jbr"
   ```
-- Kiểm tra `flutter doctor -v` để xác nhận Android toolchain (`Android SDK 36.0.0`, `platform android-37.0`, `JBR OpenJDK 25.0.4`) và toàn bộ Android licenses đã được chấp nhận.
-
----
-
-## 5. Lỗi UTF-8 / Mojibake tiếng Việt và chữ Hán trên Windows PowerShell
-
-### Triệu chứng
-- Chữ tiếng Việt (`Đăng nhập`, `Bài học`, `Đã xảy ra lỗi`) hoặc chữ Hán (`汉语`, `汉字`) bị biến thành `Ä Äƒng nháº­p`, `BÃ i há» c` sau khi chỉnh sửa file qua PowerShell.
-
-### Nguyên nhân gốc đã xác minh
-- PowerShell 5.1 mặc định đọc/ghi file theo codepage Windows (`Windows-1252` / `ANSI`) nếu không chỉ định `-Encoding UTF8` hoặc `[System.Text.Encoding]::UTF8`.
-
-### Cách khắc phục đã kiểm chứng
-- Luôn chỉnh sửa file `.dart` bằng IDE/editor chuẩn UTF-8 (VS Code / Android Studio) với cấu hình UTF-8 không BOM.
-- Nếu dùng PowerShell 5.1 đọc/ghi text, bắt buộc dùng `[System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)` và `[System.Text.UTF8Encoding]::new($false)`.
-
----
-
-## 6. Lỗi `adb` không nhận diện trên PowerShell
-
-### Triệu chứng
-- Chạy `adb devices` báo `The term 'adb' is not recognized`.
-
-### Cách khắc phục đã kiểm chứng
-- Thêm `E:\Android\Sdk\platform-tools` vào `PATH` hoặc gọi trực tiếp:
+- **Android Licenses:** Nếu `flutter doctor` báo chưa chấp nhận license, chạy:
   ```powershell
-  & "E:\Android\Sdk\platform-tools\adb.exe" devices
+  flutter doctor --android-licenses
   ```
 
----
+## 5. Android Emulator không khởi động hoặc không nhận `adb`
+- **Virtualization:** Kiểm tra **VT-x / AMD-V** đã bật trong BIOS và Windows Hypervisor Platform / AEHD đã cài trong Android Studio SDK Manager.
+- **`adb` not recognized:** Thêm `<ANDROID_SDK>\platform-tools` vào User `PATH` hoặc gọi trực tiếp `<ANDROID_SDK>\platform-tools\adb.exe devices`.
 
-## 7. Cấu hình Android Emulator kết nối Shelf Backend local
+## 6. Docker Desktop, WSL 2, Named Pipe & PostgreSQL (`5432` / `8080`)
+- **Docker Engine named pipe (`open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified`):** Docker Desktop chưa khởi động xong hoặc WSL 2 / Virtual Machine Platform chưa bật. Mở Docker Desktop, chờ biểu tượng cá voi ổn định trước khi chạy `docker compose up -d`.
+- **PostgreSQL `connection refused`:** Kiểm tra container `lingotone_postgres` ở trạng thái `healthy` (`docker ps`), kiểm tra `database/.env` và `backend/.env` khớp `PGUSER`/`PGPASSWORD`/`PGDATABASE` trên `127.0.0.1:5432`.
+- **Port `5432` hoặc `8080` bị chiếm:** Kiểm tra bằng `Get-NetTCPConnection -LocalPort 5432,8080 -State Listen` để tắt dịch vụ xung đột (ví dụ PostgreSQL cài sẵn trùng port 5432).
+- **Migration errors:** Đảm bảo database trống hoặc chạy `dart run bin/migrate.dart` (migration của dự án có tính idempotent); **không** reset `lingotone_dev` tùy tiện.
 
-### Triệu chứng
-- Ứng dụng trên Android Emulator không gọi được Backend đang chạy ở `127.0.0.1:8080` trên máy host.
+## 7. Widget test treo ở `FlutterSecureStorage` platform channel
+- **Nguyên nhân thực tế:** `FlutterSecureStorage` gọi `MethodChannel` native không có handler trong `flutter test` trên host.
+- **Cách khắc phục:** Override `tokenStorageProvider` hoặc `authControllerProvider` (kể cả `logout()`) bằng fake trong `ProviderContainer` / `ProviderScope` của test.
 
-### Cách khắc phục đã kiểm chứng
-- Trên Android Emulator, địa chỉ loopback của máy host là `http://10.0.2.2:8080` (đã cấu hình mặc định trong `AppConfig` ở chế độ debug).
-- Đảm bảo Shelf Server đang chạy (`dart run bin/server.dart`) và Docker container `lingotone_postgres` ở trạng thái `healthy` tại `127.0.0.1:5432`.
+## 8. UTF-8 / Mojibake tiếng Việt & chữ Hán trên Windows PowerShell
+- **Nguyên nhân thực tế:** PowerShell 5.1 mặc định đọc/ghi theo ANSI/Windows-1252 nếu thiếu encoding.
+- **Cách khắc phục:** Luôn chỉnh sửa `.dart` bằng VS Code / Android Studio (UTF-8 no BOM); trong PowerShell dùng `[System.IO.File]::ReadAllText(..., [System.Text.Encoding]::UTF8)`. Repo đã có `.editorconfig` và `.gitattributes` để giữ chuẩn UTF-8 và line endings.
+
+## 9. Dữ liệu test tích lũy (`lingotone_test`)
+- Luôn chạy Backend integration test với `RUN_PG_TESTS=true` và `PGDATABASE=lingotone_test` (tự tạo/cô lập dữ liệu test, **không** chạy trên `lingotone_dev`).
+
+## 10. Git, GitHub Invitation, Required Status Checks & Non-fast-forward
+- **Git authentication / `gh`:** Mỗi thành viên phải dùng tài khoản GitHub riêng (`gh auth login`), **không** dùng tài khoản Leader.
+- **GitHub invitation:** `NgoCamNhung` cần chấp nhận lời mời collaborator trước khi push/assign.
+- **Required Status Checks & Non-fast-forward:** Ruleset `Protect develop` chặn `force push` và yêu cầu `Flutter Android CI` + `Backend Dart CI` PASS. Nếu `origin/develop` có commit mới từ thành viên khác khiến `git merge --ff-only` báo lỗi, tạo integration branch từ `origin/develop`, merge & giải quyết conflict, chạy `verify-project.ps1`, push integration branch chờ CI PASS rồi mới fast-forward `develop`.
