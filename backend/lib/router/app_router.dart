@@ -11,6 +11,10 @@ import '../core/middleware/logging_middleware.dart';
 import '../core/middleware/rate_limit_middleware.dart';
 import '../core/middleware/request_size_middleware.dart';
 import '../core/security/jwt_service.dart';
+import '../modules/ai/ai_handler.dart';
+import '../modules/ai/ai_repository.dart';
+import '../modules/ai/ai_service.dart';
+import '../modules/ai/gemini_service.dart';
 import '../modules/auth/auth_handler.dart';
 import '../modules/character/character_handler.dart';
 import '../modules/character/character_repository.dart';
@@ -47,7 +51,9 @@ Handler buildAppHandler({
   SrsHandler? srsHandler,
   ProgressHandler? progressHandler,
   GamificationHandler? gamificationHandler,
+  AiHandler? aiHandler,
   InMemoryRateLimiter? rateLimiter,
+  InMemoryRateLimiter? aiRateLimiter,
   void Function(String line)? logSink,
 }) {
   final gamificationRepo = GamificationRepository(db);
@@ -69,11 +75,31 @@ Handler buildAppHandler({
   final resolvedProgress =
       progressHandler ??
       ProgressHandler(ProgressService(ProgressRepository(db)));
+  final resolvedAi =
+      aiHandler ??
+      AiHandler(
+        AiService(
+          geminiService: GeminiService(
+            apiKey: config.geminiApiKey,
+            model: config.geminiModel,
+            baseUrl: config.geminiBaseUrl,
+            timeout: config.geminiTimeout,
+          ),
+          repository: AiRepository(db),
+        ),
+        config,
+      );
   final limiter =
       rateLimiter ??
       InMemoryRateLimiter(
         maxRequests: config.rateLimitMaxRequests,
         window: config.rateLimitWindow,
+      );
+  final resolvedAiLimiter =
+      aiRateLimiter ??
+      InMemoryRateLimiter(
+        maxRequests: config.aiRateLimitMaxRequests,
+        window: config.aiRateLimitWindow,
       );
 
   final router = Router();
@@ -164,6 +190,28 @@ Handler buildAppHandler({
   router.get('/api/v1/srs/due', authed(resolvedSrs.getDueCards));
   router.post('/api/v1/srs/review', authed(resolvedSrs.reviewCard));
 
+  // AI Tutor & Gemini REST APIs (JWT Required)
+  router.get(
+    '/api/v1/ai/roleplay/scenarios',
+    authed(resolvedAi.getRoleplayScenarios),
+  );
+  router.post('/api/v1/ai/roleplay/chat', authed(resolvedAi.roleplayChat));
+  router.post(
+    '/api/v1/ai/roleplay/complete',
+    authed(resolvedAi.completeRoleplay),
+  );
+  router.post(
+    '/api/v1/ai/writing/evaluate',
+    authed(resolvedAi.evaluateWriting),
+  );
+  router.post('/api/v1/ai/grammar/check', authed(resolvedAi.checkGrammar));
+  router.post('/api/v1/ai/hsk/estimate', authed(resolvedAi.estimateHsk));
+  router.post('/api/v1/ai/hanzi/story', authed(resolvedAi.generateHanziStory));
+  router.post(
+    '/api/v1/ai/career/roadmap',
+    authed(resolvedAi.generateCareerRoadmap),
+  );
+
   // Catch-all 404 JSON response
   router.all('/<ignored|.*>', (Request request) {
     return JsonResponse.error(
@@ -179,5 +227,11 @@ Handler buildAppHandler({
       .addMiddleware(errorMiddleware())
       .addMiddleware(requestSizeMiddleware(maxBodyBytes: config.maxBodyBytes))
       .addMiddleware(rateLimitMiddleware(limiter: limiter))
+      .addMiddleware(
+        rateLimitMiddleware(
+          limiter: resolvedAiLimiter,
+          pathPrefix: 'api/v1/ai/',
+        ),
+      )
       .addHandler(router.call);
 }

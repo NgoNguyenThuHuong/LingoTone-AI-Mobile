@@ -8,6 +8,10 @@ import 'package:lingotone_backend/config/server_config.dart';
 import 'package:lingotone_backend/core/database/pg_connection.dart';
 import 'package:lingotone_backend/core/security/jwt_service.dart';
 import 'package:lingotone_backend/core/security/password_hasher.dart';
+import 'package:lingotone_backend/modules/ai/ai_handler.dart';
+import 'package:lingotone_backend/modules/ai/ai_repository.dart';
+import 'package:lingotone_backend/modules/ai/ai_service.dart';
+import 'package:lingotone_backend/modules/ai/gemini_service.dart';
 import 'package:lingotone_backend/modules/auth/auth_handler.dart';
 import 'package:lingotone_backend/modules/auth/auth_repository.dart';
 import 'package:lingotone_backend/modules/auth/auth_service.dart';
@@ -48,12 +52,23 @@ Future<void> main(List<String> args) async {
     config: serverConfig,
   );
   final authHandler = AuthHandler(authService, serverConfig);
+  final geminiService = GeminiService(
+    apiKey: serverConfig.geminiApiKey,
+    model: serverConfig.geminiModel,
+    baseUrl: serverConfig.geminiBaseUrl,
+    timeout: serverConfig.geminiTimeout,
+  );
+  final aiHandler = AiHandler(
+    AiService(geminiService: geminiService, repository: AiRepository(db)),
+    serverConfig,
+  );
 
   final handler = buildAppHandler(
     config: serverConfig,
     db: db,
     jwtService: jwtService,
     authHandler: authHandler,
+    aiHandler: aiHandler,
   );
 
   late final HttpServer server;
@@ -68,6 +83,7 @@ Future<void> main(List<String> args) async {
       'Failed to bind ${serverConfig.host}:${serverConfig.port}: ${e.message}',
     );
     await db.close();
+    geminiService.close();
     exitCode = 1;
     return;
   }
@@ -92,5 +108,6 @@ Future<void> main(List<String> args) async {
   await shutdownCompleter.future;
   stdout.writeln('Shutting down gracefully...');
   await server.close(force: false);
+  geminiService.close();
   await db.close();
 }

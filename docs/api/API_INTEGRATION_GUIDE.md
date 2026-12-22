@@ -87,3 +87,22 @@ final dio = Dio(
   - `404`: `LESSON_NOT_FOUND`, `CHARACTER_NOT_FOUND`, `SRS_CARD_NOT_FOUND`, `MISSION_NOT_FOUND`
   - `409`: `MISSION_ALREADY_CLAIMED`
   - `413` / `429` / `500` / `503`: `PAYLOAD_TOO_LARGE`, `RATE_LIMIT_EXCEEDED`, `INTERNAL_SERVER_ERROR`, `DATABASE_UNAVAILABLE`
+
+---
+
+## 5. Danh sách 8 AI Tutor REST APIs (`ISS-07`)
+
+> Toàn bộ 8 endpoint `/api/v1/ai/*` đều **bắt buộc JWT Bearer**, có rate limiter riêng (`AI_RATE_LIMIT_MAX` / `AI_RATE_LIMIT_WINDOW_SEC`), không để lộ `GEMINI_API_KEY` ra client và trả `isFallback: true` + `fallbackReason` minh bạch (HTTP `200`, không giả mạo điểm/đánh giá thật) khi thiếu key hoặc Gemini lỗi sau retry `429`/`503`/timeout `15s`.
+
+| # | Method | Endpoint | Auth | Request / Query | Response `data` chính (`isFallback: false`) | Issue liên quan |
+|---|---|---|---|---|---|---|
+| 1 | `GET` | `/api/v1/ai/roleplay/scenarios` | JWT | `?hskLevel=1..6` | `List<{ id, title, description, hskLevel, context, expectedDialogue }>` (trả danh sách mặc định kèm `isFallback: true` nếu bảng DB trống) | ISS-10 (Phát) |
+| 2 | `POST` | `/api/v1/ai/roleplay/chat` | JWT | `{ scenarioId, message, history?, hskLevel? }` | `{ replyHanzi, replyPinyin, replyVietnamese, correction, suggestion, isCompleted }` | ISS-10 (Phát) |
+| 3 | `POST` | `/api/v1/ai/roleplay/complete` | JWT | `{ scenarioId, turnsCompleted }` (`1..50`) | `{ scenarioId, turnsCompleted, xpEarned, totalXp, level }` (`10 XP/lượt`, tối đa `50 XP`, lưu PostgreSQL `users`) | ISS-10 (Phát) |
+| 4 | `POST` | `/api/v1/ai/writing/evaluate` | JWT | `{ text, topic?, hskLevel? }` | `{ overallScore, scores: { grammar, vocabulary, coherence, naturalness }, correctedText, errors, upgradedVocabulary, feedback }` | ISS-11 (Phát) |
+| 5 | `POST` | `/api/v1/ai/grammar/check` | JWT | `{ text, hskLevel? }` | `{ isCorrect, originalText, correction, explanation, issues }` *(chuẩn hóa đúng key `correction`)* | ISS-11 (Phát) |
+| 6 | `POST` | `/api/v1/ai/hsk/estimate` | JWT | `{ sampleText, selfAssessedLevel?, vocabCount? }` | `{ estimatedLevel, confidence, strengths, weaknesses, nextSteps, summary }` | ISS-11 (Phát) |
+| 7 | `POST` | `/api/v1/ai/hanzi/story` | JWT | `{ hanzi }` | `{ hanzi, pinyin, meaning, components, story, memoryTip }` | ISS-17 / AI |
+| 8 | `POST` | `/api/v1/ai/career/roadmap` | JWT | `{ targetRole, currentHskLevel, weeklyHours?, goalTimelineMonths? }` | `{ targetRole, currentHskLevel, targetHskLevel, summary, milestones }` | ISS-11 (Phát) |
+
+- **Mã lỗi AI bổ sung:** `INVALID_SCENARIO_ID`, `INVALID_MESSAGE`, `INVALID_HISTORY`, `INVALID_TURNS_COMPLETED`, `INVALID_TEXT`, `INVALID_SAMPLE_TEXT`, `INVALID_VOCAB_COUNT`, `INVALID_HANZI`, `INVALID_TARGET_ROLE`, `INVALID_WEEKLY_HOURS`, `INVALID_GOAL_TIMELINE_MONTHS`, `SCENARIO_NOT_FOUND` (`404`), `ROLEPLAY_XP_COOLDOWN` (`429`), `ROLEPLAY_XP_RATE_LIMITED` (`429`).
