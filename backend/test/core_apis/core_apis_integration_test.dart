@@ -33,13 +33,12 @@ void main() {
 
       setUpAll(() async {
         final dbConfig = DbConfig.fromEnvironment(envFilePath: '.env');
-        if (dbConfig.database != 'lingotone_test') {
-          throw StateError(
-            'Refusing to run integration tests against non-test DB: ${dbConfig.database}',
-          );
-        }
+        dbConfig.assertSafeForAutomatedTests();
         db = PgConnectionManager(dbConfig);
         await MigrationRunner(db).applyAll('../database/migrations');
+        await db.pool.execute(
+          "DELETE FROM users WHERE email LIKE '%@lingotone.test' OR email LIKE '%@example.test' OR email LIKE '%@example.com'",
+        );
 
         const cfg = ServerConfig(
           host: '127.0.0.1',
@@ -59,9 +58,9 @@ void main() {
         final jwt = JwtService(cfg);
         final authService = AuthService(
           repository: AuthRepository(db),
-          passwordHasher: PasswordHasher(iterations: 10000),
+          passwordHasher: PasswordHasher(memoryKiB: 1024, iterations: 1),
           jwtService: jwt,
-          googleVerifier: HttpGoogleTokenVerifier(expectedClientId: ''),
+          googleVerifier: JwksGoogleTokenVerifier(expectedClientId: ''),
           config: cfg,
         );
         final app = buildAppHandler(
@@ -80,6 +79,9 @@ void main() {
       });
 
       tearDownAll(() async {
+        await db.pool.execute(
+          "DELETE FROM users WHERE email LIKE '%@lingotone.test' OR email LIKE '%@example.test' OR email LIKE '%@example.com'",
+        );
         await server.close(force: true);
         await db.close();
       });

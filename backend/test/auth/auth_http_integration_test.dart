@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cryptography/cryptography.dart';
 import 'package:http/http.dart' as http;
 import 'package:lingotone_backend/config/db_config.dart';
 import 'package:lingotone_backend/config/server_config.dart';
@@ -34,11 +35,7 @@ void main() {
 
       setUpAll(() async {
         final dbConfig = DbConfig.fromEnvironment(envFilePath: '.env');
-        if (dbConfig.database != 'lingotone_test') {
-          throw StateError(
-            'Refusing to run auth integration tests against non-test DB: ${dbConfig.database}',
-          );
-        }
+        dbConfig.assertSafeForAutomatedTests();
         db = PgConnectionManager(dbConfig);
         await MigrationRunner(db).applyAll('../database/migrations');
 
@@ -58,13 +55,13 @@ void main() {
         );
 
         final jwtService = JwtService(serverConfig);
-        final hasher = PasswordHasher(iterations: 10000);
+        final hasher = PasswordHasher(memoryKiB: 1024, iterations: 1);
         final repo = AuthRepository(db);
         final service = AuthService(
           repository: repo,
           passwordHasher: hasher,
           jwtService: jwtService,
-          googleVerifier: HttpGoogleTokenVerifier(expectedClientId: ''),
+          googleVerifier: JwksGoogleTokenVerifier(expectedClientId: ''),
           config: serverConfig,
         );
         final handler = AuthHandler(service, serverConfig);
@@ -86,6 +83,9 @@ void main() {
       });
 
       tearDownAll(() async {
+        await db.pool.execute(
+          "DELETE FROM users WHERE email LIKE '%@lingotone.test' OR email LIKE '%@example.test' OR email LIKE '%@example.com'",
+        );
         await server.close(force: true);
         await db.close();
       });
@@ -128,7 +128,7 @@ void main() {
           Sql.named('SELECT password_hash FROM users WHERE email = @email'),
           parameters: {'email': email},
         );
-        expect(dbUser.first.first.toString(), startsWith('pbkdf2_sha256\$'));
+        expect(dbUser.first.first.toString(), startsWith(r'$argon2id$v=19$'));
 
         final rawRefresh = d1['refreshToken'] as String;
         final dbRt = await db.pool.execute(
@@ -357,7 +357,7 @@ void main() {
             database: 'lingotone_test',
             username: 'lingotone',
             password: 'wrong',
-            useSsl: false,
+            sslMode: DbSslMode.disable,
             maxConnectionCount: 1,
           ),
         );
@@ -365,9 +365,9 @@ void main() {
         final repo = AuthRepository(badDb);
         final svc = AuthService(
           repository: repo,
-          passwordHasher: PasswordHasher(iterations: 10000),
+          passwordHasher: PasswordHasher(memoryKiB: 1024, iterations: 1),
           jwtService: jwt,
-          googleVerifier: HttpGoogleTokenVerifier(expectedClientId: ''),
+          googleVerifier: JwksGoogleTokenVerifier(expectedClientId: ''),
           config: tightConfig,
         );
         final limitedApp = buildAppHandler(
@@ -440,7 +440,7 @@ void main() {
         final repo = AuthRepository(db);
         final svc = AuthService(
           repository: repo,
-          passwordHasher: PasswordHasher(iterations: 10000),
+          passwordHasher: PasswordHasher(memoryKiB: 1024, iterations: 1),
           jwtService: jwt,
           googleVerifier: _StubGoogleVerifier({
             'token-new': GoogleIdentity(
@@ -506,6 +506,65 @@ void main() {
         } finally {
           await srv.close(force: true);
         }
+      });
+
+      test('legacy pbkdf2_sha256 user lazy rehashes to Argon2id on valid login only', () async {
+        final email =
+            'legacy_${DateTime.now().microsecondsSinceEpoch}@example.test';
+        const rawPass = 'LegacyPgPass123!';
+        final salt = List<int>.generate(16, (i) => i + 42);
+        final pbkdf2 = Pbkdf2(
+          macAlgorithm: Hmac.sha256(),
+          iterations: 10000,
+          bits: 256,
+        );
+        final sk = await pbkdf2.deriveKeyFromPassword(
+          password: rawPass,
+          nonce: salt,
+        );
+        final derived = await sk.extractBytes();
+        final legacyHash =
+            'pbkdf2_sha256\$10000\$${base64UrlEncode(salt)}\$${base64UrlEncode(derived)}';
+
+        await db.pool.execute(
+          Sql.named('''
+            INSERT INTO users (email, display_name, password_hash, auth_provider)
+            VALUES (@email, 'Legacy PG', @hash, 'local')
+          '''),
+          parameters: {'email': email, 'hash': legacyHash},
+        );
+
+        // Wrong password -> 401 and legacy hash unchanged
+        final badLogin = await postJson('/api/v1/auth/login', {
+          'email': email,
+          'password': 'WrongPassword!',
+        });
+        expect(badLogin.statusCode, 401);
+        final beforeRow = await db.pool.execute(
+          Sql.named('SELECT password_hash FROM users WHERE email = @email'),
+          parameters: {'email': email},
+        );
+        expect(beforeRow.first.first.toString(), legacyHash);
+
+        // Correct password -> 200 and lazy rehash to Argon2id
+        final goodLogin = await postJson('/api/v1/auth/login', {
+          'email': email,
+          'password': rawPass,
+        });
+        expect(goodLogin.statusCode, 200);
+        final afterRow = await db.pool.execute(
+          Sql.named('SELECT password_hash FROM users WHERE email = @email'),
+          parameters: {'email': email},
+        );
+        final upgradedHash = afterRow.first.first.toString();
+        expect(upgradedHash, startsWith(r'$argon2id$v=19$'));
+
+        // Re-login with upgraded Argon2id hash -> 200
+        final secondLogin = await postJson('/api/v1/auth/login', {
+          'email': email,
+          'password': rawPass,
+        });
+        expect(secondLogin.statusCode, 200);
       });
     },
   );

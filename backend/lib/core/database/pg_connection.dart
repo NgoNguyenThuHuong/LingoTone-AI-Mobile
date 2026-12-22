@@ -21,6 +21,17 @@ class PgConnectionManager {
   final DbConfig config;
   Pool<void>? _pool;
 
+  static SslMode mapSslMode(DbSslMode mode) {
+    switch (mode) {
+      case DbSslMode.disable:
+        return SslMode.disable;
+      case DbSslMode.require:
+        return SslMode.require;
+      case DbSslMode.verifyFull:
+        return SslMode.verifyFull;
+    }
+  }
+
   Pool<void> get pool {
     final existing = _pool;
     if (existing != null) return existing;
@@ -34,14 +45,17 @@ class PgConnectionManager {
     );
     final settings = PoolSettings(
       maxConnectionCount: config.maxConnectionCount,
-      sslMode: config.useSsl ? SslMode.require : SslMode.disable,
+      sslMode: mapSslMode(config.sslMode),
+      securityContext: config.buildSecurityContext(),
+      connectTimeout: config.connectTimeout,
+      queryTimeout: config.queryTimeout,
     );
     final created = Pool<void>.withEndpoints([endpoint], settings: settings);
     _pool = created;
     return created;
   }
 
-  /// Verifies live PostgreSQL connectivity using `SELECT 1` and `version()`.
+  /// Verifies live PostgreSQL connectivity using `SELECT version()`.
   Future<String> healthCheck() async {
     try {
       final result = await pool.execute('SELECT version()');

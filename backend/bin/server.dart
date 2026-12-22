@@ -14,12 +14,19 @@ import 'package:lingotone_backend/modules/auth/auth_service.dart';
 import 'package:lingotone_backend/modules/auth/google_token_verifier.dart';
 import 'package:lingotone_backend/router/app_router.dart';
 
-Future<void> main() async {
+Future<void> main(List<String> args) async {
+  var envFilePath = '.env';
+  for (final arg in args) {
+    if (arg.startsWith('--env-file=')) {
+      envFilePath = arg.substring('--env-file='.length);
+    }
+  }
+
   late final DbConfig dbConfig;
   late final ServerConfig serverConfig;
   try {
-    dbConfig = DbConfig.fromEnvironment(envFilePath: '.env');
-    serverConfig = ServerConfig.fromEnvironment(envFilePath: '.env');
+    dbConfig = DbConfig.fromEnvironment(envFilePath: envFilePath);
+    serverConfig = ServerConfig.fromEnvironment(envFilePath: envFilePath);
   } catch (e) {
     stderr.writeln('Configuration error: $e');
     exitCode = 1;
@@ -29,7 +36,7 @@ Future<void> main() async {
   final db = PgConnectionManager(dbConfig);
   final jwtService = JwtService(serverConfig);
   final passwordHasher = PasswordHasher();
-  final googleVerifier = HttpGoogleTokenVerifier(
+  final googleVerifier = JwksGoogleTokenVerifier(
     expectedClientId: serverConfig.googleClientId,
   );
   final authRepo = AuthRepository(db);

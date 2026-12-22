@@ -56,6 +56,15 @@ class AuthService {
       throw ApiException.unauthorized('Invalid email or password.');
     }
 
+    if (_hasher.needsRehash(record.passwordHash!)) {
+      final upgradedHash = await _hasher.hash(password);
+      await _repo.upgradePasswordHashIfUnchanged(
+        userId: record.user.id,
+        expectedOldHash: record.passwordHash!,
+        newHash: upgradedHash,
+      );
+    }
+
     return _issueSessionTokens(record.user);
   }
 

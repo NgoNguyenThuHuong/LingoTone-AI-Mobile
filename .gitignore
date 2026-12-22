@@ -53,6 +53,7 @@ app.*.map.json
 .env.*
 *.env
 !.env.example
+!.env.cloud.example
 android/key.properties
 android/app/google-services.json
 *.jks
@@ -65,4 +66,5 @@ android/app/google-services.json
 backend/.dart_tool/
 backend/build/
 backend/.env
+backend/certs/
 database/.env

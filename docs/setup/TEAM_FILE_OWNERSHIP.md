@@ -13,10 +13,10 @@ Tài liệu phân định phạm vi file theo kiến trúc thực tế để **4
 - `lib/config/theme/*`, `lib/shared/widgets/*`
 - `database/*`, `backend/lib/core/*`, `backend/lib/modules/*` (Core M1), `.github/workflows/*`, `scripts/*`
 
-### 1.2. Phát (`Nguyen-Truong-Phat`) — AI, Offline, Practice & Native (`#8–#13`)
+### 1.2. Phát (`Nguyen-Truong-Phat`) — AI, Data Cache, Practice & Native (`#8–#13`)
 - **Backend AI (`ISS-07`):** `backend/lib/modules/ai/*` (Gemini HTTP service, `/api/v1/ai/*`)
 - **Mobile Features:**
-  - `lib/features/lessons/data/local/*` (SQLite HSK 1–6 & TTS — `ISS-08`)
+  - `lib/features/lessons/data/*` & `lib/core/services/tts_service.dart` (API Data Management, Riverpod In-memory Cache & TTS — `ISS-08`)
   - `lib/features/practice/*` / `lib/features/srs/*` / `lib/features/quiz/*` (SRS, Notification, Quiz Engine — `ISS-09`)
   - `lib/features/ai_tutor/*` (AI Roleplay, Writing Coach, Grammar, HSK Estimator, Career — `ISS-10`, `ISS-11`)
   - `lib/features/pronunciation/*` & `lib/features/writing/*` (STT & Canvas Hán tự — `ISS-12`)

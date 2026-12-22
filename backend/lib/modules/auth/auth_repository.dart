@@ -113,6 +113,28 @@ class AuthRepository {
     }
   }
 
+  /// Conditionally upgrades a legacy/weaker password hash only if [expectedOldHash]
+  /// still matches the stored value (prevents concurrent login or password-change races).
+  Future<bool> upgradePasswordHashIfUnchanged({
+    required String userId,
+    required String expectedOldHash,
+    required String newHash,
+  }) async {
+    final result = await _db.pool.execute(
+      Sql.named('''
+        UPDATE users
+        SET password_hash = @newHash, updated_at = NOW()
+        WHERE id = @userId::uuid AND password_hash = @oldHash
+      '''),
+      parameters: {
+        'userId': userId,
+        'oldHash': expectedOldHash,
+        'newHash': newHash,
+      },
+    );
+    return result.affectedRows > 0;
+  }
+
   Future<void> saveRefreshToken({
     required String userId,
     required String tokenHash,

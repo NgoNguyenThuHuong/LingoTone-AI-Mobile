@@ -87,4 +87,4 @@ await apiClient.get(ApiEndpoints.lessons, cancelToken: cancelToken);
 ## 6. Định hướng tích hợp cho nhóm
 - **Hợp (`ISS-13`..`ISS-17`):** Dùng `AuthRemoteDataSource` cho Login/Register và `DioApiClient` cho Dashboard, HSK, Lessons, Quiz, Characters.
 - **Nhung (`ISS-20`..`ISS-23`):** Dùng `DioApiClient` cho Profile, Missions, Achievements, Leaderboard, Progress, SRS.
-- **Phát (`ISS-08`..`ISS-12`):** Dùng `DioApiClient` cho đồng bộ SQLite offline, SRS, Quiz và `/api/v1/ai/*`.
+- **Phát (`ISS-08`..`ISS-12`):** Dùng `DioApiClient` cho API Data Management & In-memory Cache (online-first), SRS, Quiz và `/api/v1/ai/*`.

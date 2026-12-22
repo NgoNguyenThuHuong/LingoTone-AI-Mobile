@@ -70,7 +70,7 @@ void main() {
           database: 'lingotone_test',
           username: 'lingotone',
           password: 'unused',
-          useSsl: false,
+          sslMode: DbSslMode.disable,
         ),
       );
     });

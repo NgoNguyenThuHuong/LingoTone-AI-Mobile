@@ -31,7 +31,7 @@ ServerConfig _testConfig({
 
 void main() {
   group('PasswordHasher', () {
-    final hasher = PasswordHasher(iterations: 10000);
+    final hasher = PasswordHasher(memoryKiB: 1024, iterations: 1);
 
     test(
       'hashes with unique random salts and verifies matching password',
@@ -40,7 +40,7 @@ void main() {
         final h2 = await hasher.hash('MyStrongPass123!');
 
         expect(h1, isNot(equals(h2)));
-        expect(h1, startsWith('pbkdf2_sha256\$10000\$'));
+        expect(h1, startsWith(r'$argon2id$v=19$m=1024,t=1,p=1$'));
         expect(h1, isNot(contains('MyStrongPass123!')));
         expect(await hasher.verify('MyStrongPass123!', h1), isTrue);
         expect(await hasher.verify('WrongPass', h1), isFalse);

@@ -5,9 +5,18 @@ import 'package:lingotone_backend/core/database/migration_runner.dart';
 import 'package:lingotone_backend/core/database/pg_connection.dart';
 
 Future<void> main(List<String> args) async {
-  final migrationsDir = args.isNotEmpty ? args.first : '../database/migrations';
+  var envFilePath = '.env';
+  String? migrationsDir;
+  for (final arg in args) {
+    if (arg.startsWith('--env-file=')) {
+      envFilePath = arg.substring('--env-file='.length);
+    } else if (!arg.startsWith('--') && migrationsDir == null) {
+      migrationsDir = arg;
+    }
+  }
+  migrationsDir ??= '../database/migrations';
 
-  final config = DbConfig.fromEnvironment(envFilePath: '.env');
+  final config = DbConfig.fromEnvironment(envFilePath: envFilePath);
   stdout.writeln('Connecting to ${config.toSafeSummary()}');
 
   final db = PgConnectionManager(config);

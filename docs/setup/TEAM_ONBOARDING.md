@@ -9,7 +9,7 @@ Tài liệu chào mừng và hướng dẫn cấu hình cho **4 thành viên** n
 | Thành viên | GitHub Username | Vai trò | Issues phụ trách |
 |---|---|---|---|
 | Ngô Nguyễn Thu Hương | `NgoNguyenThuHuong` | Leader, Core Developer | `#2–#7` (`ISS-01..ISS-06`) |
-| Nguyễn Trường Phát | `Nguyen-Truong-Phat` | Core Developer (AI/Offline/Practice) | `#8–#13` (`ISS-07..ISS-12`) |
+| Nguyễn Trường Phát | `Nguyen-Truong-Phat` | Core Developer (AI/Data Cache/Practice) | `#8–#13` (`ISS-07..ISS-12`) |
 | Đặng Thị Bích Hợp | `bichhop05` | Flutter Developer (UI Core) | `#14–#19` (`ISS-13..ISS-18`) |
 | Ngô Cẩm Nhung | `NgoCamNhung` | Flutter Developer (UI Features) | `#20–#25` (`ISS-19..ISS-24`) |
 

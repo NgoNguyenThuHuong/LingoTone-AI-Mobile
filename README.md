@@ -17,7 +17,8 @@
 - **Frontend Mobile:** Flutter, ngôn ngữ Dart, Material 3 (`material_ui`).
 - **Nền tảng mục tiêu:** Android (kiểm thử trên Android Emulator).
 - **Kiến trúc mã nguồn:** Feature-first (`config/`, `core/`, `shared/`, `features/`).
-- **Backend & AI (tích hợp ở các giai đoạn tiếp theo):** ASP.NET Core REST API, Google Gemini API.
+- **Backend & AI:** Dart Shelf & Shelf Router, PostgreSQL 16 (Docker local / Supabase Cloud), Google Gemini REST API (qua Backend).
+- **Kiến trúc dữ liệu:** Online-first, Riverpod in-memory cache (không dùng SQLite/database offline). Xem [TECHNOLOGY_STACK_V2.md](docs/architecture/TECHNOLOGY_STACK_V2.md), [DATABASE_ENVIRONMENTS_V2.md](docs/architecture/DATABASE_ENVIRONMENTS_V2.md) và [ONLINE_FIRST_POLICY.md](docs/architecture/ONLINE_FIRST_POLICY.md).
 
 ---
 
@@ -75,8 +76,8 @@ flutter test
 
 # 4. Chạy trên Android Emulator
 flutter run
-# Hoặc truyền URL Backend qua --dart-define (mặc định: http://10.0.2.2:5000)
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5000 --dart-define=APP_ENV=dev
+# Hoặc truyền URL Backend qua --dart-define (mặc định: http://10.0.2.2:8080)
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080 --dart-define=APP_ENV=dev
 ```
 
 ---
@@ -114,7 +115,7 @@ lib/
 
 ### Dự kiến phát triển (Các giai đoạn tiếp theo)
 - **Auth & Home:** Đăng nhập, Đăng ký, Google Sign-In, Onboarding, Dashboard (XP, Level, Streak, Daily Missions, Leaderboard).
-- **Lessons & Progress:** Lộ trình HSK 1–6 (Từ vựng, Ngữ pháp, Hội thoại), lưu offline, thống kê tiến độ & Thành tựu.
+- **Lessons & Progress:** Lộ trình HSK 1–6 (Từ vựng, Ngữ pháp, Hội thoại), API data management với Riverpod in-memory cache (online-first), thống kê tiến độ & Thành tựu.
 - **Quiz, SRS & Character:** Dynamic Quiz Arena, Flashcard lặp lại ngắt quãng (SRS), Từ điển Hán tự & Luyện viết tay trên màn hình cảm ứng.
 - **AI Tutor & Pronunciation:** AI Roleplay, Writing Coach, Kiểm tra ngữ pháp, Ước lượng HSK, Lộ trình nghề nghiệp và Luyện phát âm/thanh điệu.
 

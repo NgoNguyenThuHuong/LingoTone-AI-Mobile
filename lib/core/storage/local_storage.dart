@@ -1,4 +1,4 @@
-/// Abstract local storage contract for preferences, tokens, and offline cache.
+/// Abstract local storage contract for lightweight UI preferences.
 abstract class LocalStorage {
   Future<String?> readString(String key);
   Future<void> writeString(String key, String value);
