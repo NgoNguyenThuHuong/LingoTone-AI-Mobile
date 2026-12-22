@@ -26,6 +26,12 @@ class ServerConfig {
     required this.rateLimitWindow,
     required this.maxBodyBytes,
     this.googleClientId = '',
+    this.geminiApiKey = '',
+    this.geminiModel = 'gemini-2.5-flash',
+    this.geminiBaseUrl = 'https://generativelanguage.googleapis.com',
+    this.geminiTimeout = const Duration(seconds: 15),
+    this.aiRateLimitMaxRequests = 30,
+    this.aiRateLimitWindow = const Duration(seconds: 60),
   });
 
   final String host;
@@ -45,6 +51,12 @@ class ServerConfig {
   final Duration rateLimitWindow;
   final int maxBodyBytes;
   final String googleClientId;
+  final String geminiApiKey;
+  final String geminiModel;
+  final String geminiBaseUrl;
+  final Duration geminiTimeout;
+  final int aiRateLimitMaxRequests;
+  final Duration aiRateLimitWindow;
 
   bool get isProduction => environment.toLowerCase() == 'production';
 
@@ -105,6 +117,30 @@ class ServerConfig {
       );
     }
 
+    final geminiTimeoutSec = int.tryParse(env['GEMINI_TIMEOUT_SEC'] ?? '15');
+    final aiRateMax = int.tryParse(env['AI_RATE_LIMIT_MAX'] ?? '30');
+    final aiRateWindowSec = int.tryParse(
+      env['AI_RATE_LIMIT_WINDOW_SEC'] ?? '60',
+    );
+    if (geminiTimeoutSec == null || geminiTimeoutSec <= 0) {
+      throw ServerConfigException(
+        'Invalid GEMINI_TIMEOUT_SEC value: ${env['GEMINI_TIMEOUT_SEC']}',
+      );
+    }
+    if (aiRateMax == null ||
+        aiRateMax <= 0 ||
+        aiRateWindowSec == null ||
+        aiRateWindowSec <= 0) {
+      throw const ServerConfigException(
+        'AI rate limit values must be positive integers.',
+      );
+    }
+
+    final geminiModel = (env['GEMINI_MODEL'] ?? 'gemini-2.5-flash').trim();
+    final geminiBaseUrl =
+        (env['GEMINI_BASE_URL'] ?? 'https://generativelanguage.googleapis.com')
+            .trim();
+
     return ServerConfig(
       host: host,
       port: port,
@@ -119,6 +155,14 @@ class ServerConfig {
       rateLimitWindow: Duration(seconds: rateWindowSec),
       maxBodyBytes: maxBodyBytes,
       googleClientId: (env['GOOGLE_CLIENT_ID'] ?? '').trim(),
+      geminiApiKey: (env['GEMINI_API_KEY'] ?? '').trim(),
+      geminiModel: geminiModel.isEmpty ? 'gemini-2.5-flash' : geminiModel,
+      geminiBaseUrl: geminiBaseUrl.isEmpty
+          ? 'https://generativelanguage.googleapis.com'
+          : geminiBaseUrl,
+      geminiTimeout: Duration(seconds: geminiTimeoutSec),
+      aiRateLimitMaxRequests: aiRateMax,
+      aiRateLimitWindow: Duration(seconds: aiRateWindowSec),
     );
   }
 
