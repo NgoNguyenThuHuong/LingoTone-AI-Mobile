@@ -56,13 +56,16 @@ if (-not $SkipApk) {
 # Backend Dart sequential checks
 $BackendDir = Join-Path $RepoRoot 'backend'
 Invoke-Step 'Backend: dart pub get' $BackendDir { dart pub get }
+Invoke-Step 'Backend: dart format check' $BackendDir { dart format --output=none --set-exit-if-changed . }
 Invoke-Step 'Backend: dart analyze' $BackendDir { dart analyze }
 
 if (-not $SkipBackendPg) {
   $null = docker info 2>$null
   if ($LASTEXITCODE -eq 0) {
+    Invoke-Step 'Backend: db_health (local)' $BackendDir { dart run bin/db_health.dart }
     $env:RUN_PG_TESTS = 'true'
     $env:PGDATABASE = 'lingotone_test'
+    $env:DB_ENV = 'test'
     Invoke-Step 'Backend: dart test (RUN_PG_TESTS=true, lingotone_test)' $BackendDir { dart test }
   } else {
     $Steps.Add([PSCustomObject]@{ Step = 'Backend: dart test (PostgreSQL)'; Status = 'SKIP'; ExitCode = '-'; Duration = '-' })

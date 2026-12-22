@@ -19,7 +19,7 @@ Tài liệu này ghi nhận **Environment Baseline đã kiểm chứng thực t�
 | **Git** | `2.56.1.windows.2` (khuyến nghị `>= 2.40`) | **Bắt buộc** | Cần trên Windows PATH. |
 | **GitHub CLI (`gh`)** | `2.106.1` | **Khuyến nghị** | Dùng để kiểm tra Issue/CI và xác thực GitHub. |
 | **Docker Desktop / WSL** | Docker `29.10.1`, Compose `v5.8.1`, WSL `3.0.5.0` | **Khuyến nghị** | Cần cho PostgreSQL local; có thể dùng PostgreSQL 16 native nếu máy yếu. |
-| **Ổ đĩa / Đường dẫn máy Hương** | `D:\mobi`, `E:\src\flutter`, `E:\Android\Sdk`, `emulator-5554` | **Chỉ máy Hương (Không bắt buộc)** | Thành viên dùng đường dẫn và AVD riêng trên máy mình. |
+| **Ổ đĩa / Đường dẫn máy Hương** | `E:\mobi\LingoTone-AI-Mobile`, `E:\src\flutter`, `E:\Android\Sdk`, `emulator-5554` | **Chỉ máy Hương (Không bắt buộc)** | Thành viên dùng đường dẫn và AVD riêng trên máy mình. |
 
 ---
 

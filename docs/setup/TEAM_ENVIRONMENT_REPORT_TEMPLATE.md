@@ -8,7 +8,7 @@
 - **Repository path:** `<đường dẫn repo trên máy bạn>`
 - **Develop HEAD:** `<git rev-parse HEAD>`
 - **GitHub access:** `<write / pending invitation / ...>`
-- **ENVIRONMENT_READINESS:** `<READY / NOT READY>`
+- **ENVIRONMENT_READINESS:** `<TEAM ONBOARDING READY / TEAM ONBOARDING PARTIALLY READY / TEAM ONBOARDING BLOCKED>`
 
 ---
 
@@ -33,9 +33,12 @@
 | `flutter test` | | | |
 | `flutter build apk --debug` | | | |
 | `backend dart analyze` | | | |
+| `backend dart format check` | | | |
+| `backend db_health` & `migrate` | | | |
 | `backend dart test (lingotone_test)` | | | |
 | Live Shelf `/health` | | | |
 | Android Emulator app launch & API | | | |
+| Secret safety (no `.env` tracked) | | | |
 
 ---
 

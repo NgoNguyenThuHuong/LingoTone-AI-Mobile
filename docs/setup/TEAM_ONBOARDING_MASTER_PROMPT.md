@@ -19,7 +19,8 @@ NGUYÊN TẮC BẮT BUỘC:
 3. Không tự ý cài đặt SDK, nâng cấp hệ thống, thay đổi Registry hoặc sửa ACL NTFS nếu chưa hỏi và được tôi đồng ý.
 4. Không chạy flutter pub upgrade hoặc dart pub upgrade; không xóa pubspec.lock.
 5. Không tạo dữ liệu hoặc kết quả kiểm thử giả. Nếu bước nào chưa thực hiện được, ghi rõ FAIL / BLOCKED / NOT TESTED.
-6. KHÔNG tự động bắt đầu code Issue trước khi môi trường được Leader nghiệm thu.
+6. Không yêu cầu hoặc sử dụng Supabase Cloud credentials/password; chỉ dùng PostgreSQL Docker local.
+7. KHÔNG tự động bắt đầu code Issue trước khi môi trường được Leader nghiệm thu.
 
 THỰC HIỆN TUẦN TỰ:
 1. Đọc các tài liệu trong repo:
@@ -36,5 +37,5 @@ THỰC HIỆN TUẦN TỰ:
 5. Khi môi trường đủ điều kiện, chạy `powershell -ExecutionPolicy Bypass -File .\scripts\setup-dev.ps1 -RunMigrations` (không ghi đè `.env` đã có, không in secret ra màn hình).
 6. Chạy `powershell -ExecutionPolicy Bypass -File .\scripts\verify-project.ps1` (tuần tự Flutter analyze, Flutter test, APK build, Backend analyze, Backend PostgreSQL tests trên `lingotone_test`).
 7. Khởi động Backend (`cd backend; dart run bin/server.dart`), kiểm tra `http://127.0.0.1:8080/health`, khởi động Android Emulator trên máy tôi và chạy ứng dụng Flutter để xác nhận kết nối API thật (`http://10.0.2.2:8080`).
-8. Xuất báo cáo theo đúng mẫu `docs/setup/TEAM_ENVIRONMENT_REPORT_TEMPLATE.md`, đánh giá `ENVIRONMENT_READINESS` (`READY` hoặc `NOT READY`), và đề xuất Issue đầu tiên đã đủ dependencies để tôi bắt đầu sau khi Leader duyệt.
+8. Xuất báo cáo theo đúng mẫu `docs/setup/TEAM_ENVIRONMENT_REPORT_TEMPLATE.md`, kết luận trạng thái bằng đúng một trong ba giá trị: `TEAM ONBOARDING READY`, `TEAM ONBOARDING PARTIALLY READY`, hoặc `TEAM ONBOARDING BLOCKED`, và đề xuất Issue đầu tiên đã đủ dependencies để tôi bắt đầu sau khi Leader (Hương) duyệt.
 ```
