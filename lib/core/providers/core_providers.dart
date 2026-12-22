@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/app_config.dart';
 import '../../features/auth/data/auth_remote_data_source.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
+import '../network/api_client.dart';
 import '../network/dio_api_client.dart';
 import '../storage/secure_token_storage.dart';
 
@@ -32,6 +33,11 @@ final dioApiClientProvider = Provider<DioApiClient>((ref) {
     },
   );
 });
+
+/// Abstract [ApiClient] alias backed by the single shared [dioApiClientProvider].
+final apiClientProvider = Provider<ApiClient>(
+  (ref) => ref.watch(dioApiClientProvider),
+);
 
 /// Single shared [AuthRemoteDataSource] instance.
 final authRemoteDataSourceProvider = Provider<AuthRemoteDataSource>((ref) {
