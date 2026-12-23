@@ -19,6 +19,8 @@ class AppRoutes {
   static const String lessonDetail = '/lessons/:id';
   static String lessonDetailPath(int id) => '/lessons/$id';
   static const String quiz = '/quiz';
+  static const String quizLesson = '/quiz/lesson/:lessonId';
+  static String quizLessonPath(int lessonId) => '/quiz/lesson/$lessonId';
   static const String character = '/character';
   static const String srs = '/srs';
   static const String aiTutor = '/ai-tutor';

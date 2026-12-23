@@ -12,6 +12,9 @@ import '../../features/ai_tutor/presentation/pages/roleplay_scenarios_page.dart'
 import '../../features/ai_tutor/presentation/pages/writing_coach_page.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/auth_debug/google_oauth_debug_page.dart';
+import '../../features/character/presentation/pages/character_search_page.dart';
+import '../../features/quiz/presentation/pages/quiz_arena_page.dart';
+import '../../features/quiz/presentation/pages/quiz_play_page.dart';
 import '../../features/home/presentation/pages/achievements_page.dart';
 import '../../features/home/presentation/pages/leaderboard_page.dart';
 import '../../features/home/presentation/pages/missions_page.dart';
@@ -239,17 +242,28 @@ GoRouter createAppRouter({
           );
         },
       ),
+      GoRoute(path: AppRoutes.quiz, builder: (_, _) => const QuizArenaPage()),
       GoRoute(
-        path: AppRoutes.quiz,
-        builder: (_, _) =>
-            const RoutePlaceholderPage(title: 'Quiz Arena', issueRef: 'ISS-17'),
+        path: AppRoutes.quizLesson,
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['lessonId'] ?? '');
+          if (id == null || id <= 0) {
+            return AppScaffold(
+              title: 'Lỗi tham số',
+              body: AppErrorState(
+                title: 'Mã bài Quiz không hợp lệ',
+                message: 'ID bài học phải là số nguyên dương.',
+                retryLabel: 'Về Quiz Arena',
+                onRetry: () => context.go(AppRoutes.quiz),
+              ),
+            );
+          }
+          return QuizPlayPage(lessonId: id);
+        },
       ),
       GoRoute(
         path: AppRoutes.character,
-        builder: (_, _) => const RoutePlaceholderPage(
-          title: 'Từ điển Hán tự',
-          issueRef: 'ISS-17',
-        ),
+        builder: (_, _) => const CharacterSearchPage(),
       ),
       GoRoute(path: AppRoutes.srs, builder: (_, _) => const SrsFlashcardPage()),
       GoRoute(
