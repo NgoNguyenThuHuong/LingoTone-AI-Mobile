@@ -35,21 +35,57 @@ class _RoleplayScenariosPageState extends ConsumerState<RoleplayScenariosPage> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            children: [
-              ActionChip(
-                avatar: const Icon(Icons.style_outlined, size: 18),
-                label: const Text('Ôn tập SRS'),
-                onPressed: () => context.push(AppRoutes.srs),
-              ),
-              ActionChip(
-                avatar: const Icon(Icons.quiz_outlined, size: 18),
-                label: const Text('Quiz Arena'),
-                onPressed: () => context.push(AppRoutes.quiz),
-              ),
-            ],
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.xs),
+                  child: ActionChip(
+                    avatar: const Icon(Icons.auto_fix_high_outlined, size: 18),
+                    label: const Text('Writing Coach'),
+                    onPressed: () => context.push(AppRoutes.aiWritingCoach),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.xs),
+                  child: ActionChip(
+                    avatar: const Icon(Icons.spellcheck_outlined, size: 18),
+                    label: const Text('Ngữ pháp'),
+                    onPressed: () => context.push(AppRoutes.aiGrammarCheck),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.xs),
+                  child: ActionChip(
+                    avatar: const Icon(Icons.analytics_outlined, size: 18),
+                    label: const Text('Đánh giá HSK'),
+                    onPressed: () => context.push(AppRoutes.aiHskEstimator),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.xs),
+                  child: ActionChip(
+                    avatar: const Icon(Icons.route_outlined, size: 18),
+                    label: const Text('Lộ trình nghề'),
+                    onPressed: () => context.push(AppRoutes.aiCareerRoadmap),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.xs),
+                  child: ActionChip(
+                    avatar: const Icon(Icons.style_outlined, size: 18),
+                    label: const Text('Ôn tập SRS'),
+                    onPressed: () => context.push(AppRoutes.srs),
+                  ),
+                ),
+                ActionChip(
+                  avatar: const Icon(Icons.quiz_outlined, size: 18),
+                  label: const Text('Quiz Arena'),
+                  onPressed: () => context.push(AppRoutes.quiz),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
           SingleChildScrollView(
