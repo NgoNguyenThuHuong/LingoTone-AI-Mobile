@@ -17,6 +17,8 @@ import '../../features/home/presentation/pages/leaderboard_page.dart';
 import '../../features/home/presentation/pages/missions_page.dart';
 import '../../features/home/presentation/pages/profile_page.dart';
 import '../../features/home/presentation/pages/settings_page.dart';
+import '../../features/lessons/presentation/pages/hsk_levels_page.dart';
+import '../../features/lessons/presentation/pages/lessons_list_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/onboarding/presentation/pages/splash_page.dart';
 import '../../features/onboarding/presentation/providers/onboarding_provider.dart';
@@ -186,10 +188,13 @@ GoRouter createAppRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.lessons,
-                builder: (_, _) => const RoutePlaceholderPage(
-                  title: 'Bài học HSK',
-                  issueRef: 'ISS-15',
-                ),
+                builder: (_, state) {
+                  final rawLevel = state.uri.queryParameters['level'];
+                  final level = rawLevel != null
+                      ? int.tryParse(rawLevel)
+                      : null;
+                  return LessonsListPage(initialHskLevel: level);
+                },
               ),
             ],
           ),
@@ -213,10 +218,7 @@ GoRouter createAppRouter({
       ),
       GoRoute(
         path: AppRoutes.hskLevels,
-        builder: (_, _) => const RoutePlaceholderPage(
-          title: 'Lộ trình HSK 1–6',
-          issueRef: 'ISS-15',
-        ),
+        builder: (_, _) => const HskLevelsPage(),
       ),
       GoRoute(
         path: AppRoutes.lessonDetail,
