@@ -10,6 +10,9 @@ import '../../features/ai_tutor/presentation/pages/hsk_estimator_page.dart';
 import '../../features/ai_tutor/presentation/pages/roleplay_chat_page.dart';
 import '../../features/ai_tutor/presentation/pages/roleplay_scenarios_page.dart';
 import '../../features/ai_tutor/presentation/pages/writing_coach_page.dart';
+import '../../features/auth/presentation/pages/forgot_password_page.dart';
+import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/auth_debug/google_oauth_debug_page.dart';
 import '../../features/home/presentation/pages/achievements_page.dart';
@@ -147,19 +150,14 @@ GoRouter createAppRouter({
         path: AppRoutes.onboarding,
         builder: (_, _) => const OnboardingPage(),
       ),
-      GoRoute(
-        path: AppRoutes.login,
-        builder: (_, _) => const RoutePlaceholderPage(
-          title: 'Đăng nhập',
-          issueRef: 'ISS-13',
-          subtitle:
-              'Giao diện đăng nhập chính thức sẽ được triển khai ở ISS-13.',
-        ),
-      ),
+      GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginPage()),
       GoRoute(
         path: AppRoutes.register,
-        builder: (_, _) =>
-            const RoutePlaceholderPage(title: 'Đăng ký', issueRef: 'ISS-13'),
+        builder: (_, _) => const RegisterPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (_, _) => const ForgotPasswordPage(),
       ),
       if (kDebugMode)
         GoRoute(

@@ -9,6 +9,7 @@ class AppRoutes {
   static const String onboarding = '/onboarding';
   static const String login = '/login';
   static const String register = '/register';
+  static const String forgotPassword = '/forgot-password';
   static const String debugAuth = '/debug/auth';
 
   // Protected routes
@@ -38,7 +39,13 @@ class AppRoutes {
   static const String profile = '/profile';
   static const String settings = '/settings';
 
-  static const Set<String> publicPaths = {splash, onboarding, login, register};
+  static const Set<String> publicPaths = {
+    splash,
+    onboarding,
+    login,
+    register,
+    forgotPassword,
+  };
 
   static bool isPublicPath(String path) {
     if (publicPaths.contains(path)) return true;
