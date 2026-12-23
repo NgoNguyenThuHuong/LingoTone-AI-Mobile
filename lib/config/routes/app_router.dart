@@ -13,6 +13,7 @@ import '../../features/ai_tutor/presentation/pages/writing_coach_page.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/auth_debug/google_oauth_debug_page.dart';
 import '../../features/home/presentation/pages/achievements_page.dart';
+import '../../features/home/presentation/pages/dashboard_page.dart';
 import '../../features/home/presentation/pages/leaderboard_page.dart';
 import '../../features/home/presentation/pages/missions_page.dart';
 import '../../features/home/presentation/pages/profile_page.dart';
@@ -175,10 +176,7 @@ GoRouter createAppRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.dashboard,
-                builder: (_, _) => const RoutePlaceholderPage(
-                  title: 'Trang chủ Dashboard',
-                  issueRef: 'ISS-14',
-                ),
+                builder: (_, _) => const DashboardPage(),
               ),
             ],
           ),
