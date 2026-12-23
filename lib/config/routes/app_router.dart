@@ -22,6 +22,7 @@ import '../../features/home/presentation/pages/missions_page.dart';
 import '../../features/home/presentation/pages/profile_page.dart';
 import '../../features/home/presentation/pages/settings_page.dart';
 import '../../features/lessons/presentation/pages/hsk_levels_page.dart';
+import '../../features/lessons/presentation/pages/lesson_detail_page.dart';
 import '../../features/lessons/presentation/pages/lessons_list_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/onboarding/presentation/pages/splash_page.dart';
@@ -231,10 +232,7 @@ GoRouter createAppRouter({
               ),
             );
           }
-          return RoutePlaceholderPage(
-            title: 'Chi tiết bài học #$id',
-            issueRef: 'ISS-16',
-          );
+          return LessonDetailPage(lessonId: id);
         },
       ),
       GoRoute(
