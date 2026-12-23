@@ -5,26 +5,42 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/auth_debug/google_oauth_debug_page.dart';
+import '../../features/home/presentation/pages/achievements_page.dart';
+import '../../features/home/presentation/pages/leaderboard_page.dart';
+import '../../features/home/presentation/pages/missions_page.dart';
+import '../../features/home/presentation/pages/profile_page.dart';
+import '../../features/home/presentation/pages/settings_page.dart';
+import '../../features/onboarding/presentation/pages/onboarding_page.dart';
+import '../../features/onboarding/presentation/pages/splash_page.dart';
+import '../../features/onboarding/presentation/providers/onboarding_provider.dart';
+import '../../features/progress/presentation/pages/progress_page.dart';
+import '../../features/srs/presentation/pages/srs_flashcard_page.dart';
 import '../../shared/widgets/app_error_state.dart';
 import '../../shared/widgets/app_scaffold.dart';
 import '../../shared/widgets/route_placeholder_page.dart';
 import 'app_routes.dart';
 
-/// Listenable bridge so a single [GoRouter] instance reacts to [AuthState] changes.
+/// Listenable bridge so a single [GoRouter] instance reacts to [AuthState] and [OnboardingState] changes.
 class AuthRouterRefreshNotifier extends ChangeNotifier {
   AuthRouterRefreshNotifier(this._ref) {
-    _sub = _ref.listen<AuthState>(
+    _authSub = _ref.listen<AuthState>(
       authControllerProvider,
+      (_, _) => notifyListeners(),
+    );
+    _onboardingSub = _ref.listen<OnboardingState>(
+      onboardingControllerProvider,
       (_, _) => notifyListeners(),
     );
   }
 
   final Ref _ref;
-  late final ProviderSubscription<AuthState> _sub;
+  late final ProviderSubscription<AuthState> _authSub;
+  late final ProviderSubscription<OnboardingState> _onboardingSub;
 
   @override
   void dispose() {
-    _sub.close();
+    _authSub.close();
+    _onboardingSub.close();
     super.dispose();
   }
 }
@@ -35,6 +51,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
   return createAppRouter(
     readAuthState: () => ref.read(authControllerProvider),
+    readOnboardingState: () => ref.read(onboardingControllerProvider),
     refreshListenable: refreshNotifier,
   );
 });
@@ -42,6 +59,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 /// Builds the centralized [GoRouter] with Auth Guard and Material 3 navigation shell.
 GoRouter createAppRouter({
   required AuthState Function() readAuthState,
+  OnboardingState Function()? readOnboardingState,
   required Listenable refreshListenable,
   String initialLocation = AppRoutes.splash,
 }) {
@@ -50,10 +68,14 @@ GoRouter createAppRouter({
     refreshListenable: refreshListenable,
     redirect: (BuildContext context, GoRouterState state) {
       final authState = readAuthState();
+      final onboardingState =
+          readOnboardingState?.call() ??
+          const OnboardingState(isLoading: false, onboardingDone: true);
       final location = state.matchedLocation;
       final isPublic = AppRoutes.isPublicPath(location);
 
-      if (authState.status == AuthStatus.initializing) {
+      if (authState.status == AuthStatus.initializing ||
+          onboardingState.isLoading) {
         return location == AppRoutes.splash ? null : AppRoutes.splash;
       }
 
@@ -63,7 +85,13 @@ GoRouter createAppRouter({
       }
 
       if (!authState.isAuthenticated) {
-        if (location == AppRoutes.splash) {
+        if (!onboardingState.onboardingDone) {
+          if (location == AppRoutes.splash) {
+            return AppRoutes.onboarding;
+          }
+          if (isPublic) return null;
+        } else if (location == AppRoutes.splash ||
+            location == AppRoutes.onboarding) {
           return AppRoutes.login;
         }
         if (isPublic) return null;
@@ -75,8 +103,9 @@ GoRouter createAppRouter({
         return AppRoutes.login;
       }
 
-      // Authenticated user must leave splash/login/register.
+      // Authenticated user must leave splash/onboarding/login/register.
       if (location == AppRoutes.splash ||
+          location == AppRoutes.onboarding ||
           location == AppRoutes.login ||
           location == AppRoutes.register) {
         final from = AppRoutes.sanitizeRedirectTarget(
@@ -104,11 +133,10 @@ GoRouter createAppRouter({
       );
     },
     routes: [
-      GoRoute(path: AppRoutes.splash, builder: (_, _) => const AppSplashView()),
+      GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashPage()),
       GoRoute(
         path: AppRoutes.onboarding,
-        builder: (_, _) =>
-            const RoutePlaceholderPage(title: 'Onboarding', issueRef: 'ISS-19'),
+        builder: (_, _) => const OnboardingPage(),
       ),
       GoRoute(
         path: AppRoutes.login,
@@ -171,10 +199,7 @@ GoRouter createAppRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.progress,
-                builder: (_, _) => const RoutePlaceholderPage(
-                  title: 'Tiến độ & Hồ sơ',
-                  issueRef: 'ISS-20 / ISS-22',
-                ),
+                builder: (_, _) => const ProgressPage(),
               ),
             ],
           ),
@@ -220,43 +245,23 @@ GoRouter createAppRouter({
           issueRef: 'ISS-17',
         ),
       ),
-      GoRoute(
-        path: AppRoutes.srs,
-        builder: (_, _) => const RoutePlaceholderPage(
-          title: 'Ôn tập SRS Flashcards',
-          issueRef: 'ISS-23',
-        ),
-      ),
+      GoRoute(path: AppRoutes.srs, builder: (_, _) => const SrsFlashcardPage()),
       GoRoute(
         path: AppRoutes.missions,
-        builder: (_, _) => const RoutePlaceholderPage(
-          title: 'Nhiệm vụ hằng ngày',
-          issueRef: 'ISS-21',
-        ),
+        builder: (_, _) => const MissionsPage(),
       ),
       GoRoute(
         path: AppRoutes.achievements,
-        builder: (_, _) =>
-            const RoutePlaceholderPage(title: 'Thành tựu', issueRef: 'ISS-21'),
+        builder: (_, _) => const AchievementsPage(),
       ),
       GoRoute(
         path: AppRoutes.leaderboard,
-        builder: (_, _) => const RoutePlaceholderPage(
-          title: 'Bảng xếp hạng',
-          issueRef: 'ISS-22',
-        ),
+        builder: (_, _) => const LeaderboardPage(),
       ),
-      GoRoute(
-        path: AppRoutes.profile,
-        builder: (_, _) => const RoutePlaceholderPage(
-          title: 'Hồ sơ cá nhân',
-          issueRef: 'ISS-20',
-        ),
-      ),
+      GoRoute(path: AppRoutes.profile, builder: (_, _) => const ProfilePage()),
       GoRoute(
         path: AppRoutes.settings,
-        builder: (_, _) =>
-            const RoutePlaceholderPage(title: 'Cài đặt', issueRef: 'ISS-20'),
+        builder: (_, _) => const SettingsPage(),
       ),
     ],
   );

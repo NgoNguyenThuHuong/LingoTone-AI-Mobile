@@ -6,6 +6,7 @@ import '../../features/auth/data/auth_remote_data_source.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../network/api_client.dart';
 import '../network/dio_api_client.dart';
+import '../storage/local_storage.dart';
 import '../storage/secure_token_storage.dart';
 
 /// Base URL provider (overridable in unit/widget tests).
@@ -13,6 +14,11 @@ final apiBaseUrlProvider = Provider<String>((ref) => AppConfig.apiBaseUrl);
 
 /// Environment name provider (`dev` / `production`).
 final appEnvironmentProvider = Provider<String>((ref) => AppConfig.environment);
+
+/// Single shared [LocalStorage] instance for UI preferences.
+final localStorageProvider = Provider<LocalStorage>(
+  (ref) => SecureLocalStorage(),
+);
 
 /// Single shared [TokenStorage] instance backed by Android Keystore.
 final tokenStorageProvider = Provider<TokenStorage>(
