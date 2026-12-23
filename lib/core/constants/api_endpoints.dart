@@ -42,6 +42,16 @@ class ApiEndpoints {
   static const String srsDue = '/api/v1/srs/due';
   static const String srsReview = '/api/v1/srs/review';
 
+  // AI Tutor & Gemini REST APIs (JWT Required)
+  static const String aiRoleplayScenarios = '/api/v1/ai/roleplay/scenarios';
+  static const String aiRoleplayChat = '/api/v1/ai/roleplay/chat';
+  static const String aiRoleplayComplete = '/api/v1/ai/roleplay/complete';
+  static const String aiWritingEvaluate = '/api/v1/ai/writing/evaluate';
+  static const String aiGrammarCheck = '/api/v1/ai/grammar/check';
+  static const String aiHskEstimate = '/api/v1/ai/hsk/estimate';
+  static const String aiHanziStory = '/api/v1/ai/hanzi/story';
+  static const String aiCareerRoadmap = '/api/v1/ai/career/roadmap';
+
   /// Endpoints that must never receive an `Authorization: Bearer` header.
   static const Set<String> unauthenticatedPaths = {
     health,
