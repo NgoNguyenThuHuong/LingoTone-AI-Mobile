@@ -21,6 +21,8 @@ import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/onboarding/presentation/pages/splash_page.dart';
 import '../../features/onboarding/presentation/providers/onboarding_provider.dart';
 import '../../features/progress/presentation/pages/progress_page.dart';
+import '../../features/pronunciation/presentation/pages/handwriting_practice_page.dart';
+import '../../features/pronunciation/presentation/pages/pronunciation_practice_page.dart';
 import '../../features/srs/presentation/pages/srs_flashcard_page.dart';
 import '../../shared/widgets/app_error_state.dart';
 import '../../shared/widgets/app_scaffold.dart';
@@ -287,6 +289,19 @@ GoRouter createAppRouter({
       GoRoute(
         path: AppRoutes.aiCareerRoadmap,
         builder: (_, _) => const CareerRoadmapPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.pronunciation,
+        builder: (_, _) => const PronunciationPracticePage(),
+      ),
+      GoRoute(
+        path: AppRoutes.handwriting,
+        builder: (_, state) {
+          final extra = state.extra;
+          return HandwritingPracticePage(
+            initialCharacter: extra is String ? extra : null,
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.missions,

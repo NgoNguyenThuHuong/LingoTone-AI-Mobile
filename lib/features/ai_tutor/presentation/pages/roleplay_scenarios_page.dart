@@ -74,6 +74,22 @@ class _RoleplayScenariosPageState extends ConsumerState<RoleplayScenariosPage> {
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.xs),
                   child: ActionChip(
+                    avatar: const Icon(Icons.mic_none_outlined, size: 18),
+                    label: const Text('Luyện phát âm'),
+                    onPressed: () => context.push(AppRoutes.pronunciation),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.xs),
+                  child: ActionChip(
+                    avatar: const Icon(Icons.draw_outlined, size: 18),
+                    label: const Text('Tập viết Hán tự'),
+                    onPressed: () => context.push(AppRoutes.handwriting),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.xs),
+                  child: ActionChip(
                     avatar: const Icon(Icons.style_outlined, size: 18),
                     label: const Text('Ôn tập SRS'),
                     onPressed: () => context.push(AppRoutes.srs),
