@@ -25,6 +25,10 @@ class AppRoutes {
   static const String aiRoleplayChat = '/ai-tutor/roleplay/:scenarioId';
   static String aiRoleplayChatPath(int scenarioId) =>
       '/ai-tutor/roleplay/$scenarioId';
+  static const String aiWritingCoach = '/ai-tutor/writing';
+  static const String aiGrammarCheck = '/ai-tutor/grammar';
+  static const String aiHskEstimator = '/ai-tutor/hsk-estimator';
+  static const String aiCareerRoadmap = '/ai-tutor/career-roadmap';
   static const String progress = '/progress';
   static const String missions = '/missions';
   static const String achievements = '/achievements';

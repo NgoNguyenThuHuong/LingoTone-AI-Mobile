@@ -4,8 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/ai_tutor/data/roleplay_models.dart';
+import '../../features/ai_tutor/presentation/pages/career_roadmap_page.dart';
+import '../../features/ai_tutor/presentation/pages/grammar_check_page.dart';
+import '../../features/ai_tutor/presentation/pages/hsk_estimator_page.dart';
 import '../../features/ai_tutor/presentation/pages/roleplay_chat_page.dart';
 import '../../features/ai_tutor/presentation/pages/roleplay_scenarios_page.dart';
+import '../../features/ai_tutor/presentation/pages/writing_coach_page.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/auth_debug/google_oauth_debug_page.dart';
 import '../../features/home/presentation/pages/achievements_page.dart';
@@ -267,6 +271,22 @@ GoRouter createAppRouter({
             initialScenario: extra is RoleplayScenario ? extra : null,
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.aiWritingCoach,
+        builder: (_, _) => const WritingCoachPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.aiGrammarCheck,
+        builder: (_, _) => const GrammarCheckPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.aiHskEstimator,
+        builder: (_, _) => const HskEstimatorPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.aiCareerRoadmap,
+        builder: (_, _) => const CareerRoadmapPage(),
       ),
       GoRoute(
         path: AppRoutes.missions,
