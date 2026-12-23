@@ -29,6 +29,8 @@ class AppRoutes {
   static const String aiGrammarCheck = '/ai-tutor/grammar';
   static const String aiHskEstimator = '/ai-tutor/hsk-estimator';
   static const String aiCareerRoadmap = '/ai-tutor/career-roadmap';
+  static const String pronunciation = '/ai-tutor/pronunciation';
+  static const String handwriting = '/ai-tutor/handwriting';
   static const String progress = '/progress';
   static const String missions = '/missions';
   static const String achievements = '/achievements';
