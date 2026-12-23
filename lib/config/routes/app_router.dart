@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/ai_tutor/data/roleplay_models.dart';
+import '../../features/ai_tutor/presentation/pages/roleplay_chat_page.dart';
+import '../../features/ai_tutor/presentation/pages/roleplay_scenarios_page.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/auth_debug/google_oauth_debug_page.dart';
 import '../../features/home/presentation/pages/achievements_page.dart';
@@ -188,10 +191,7 @@ GoRouter createAppRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.aiTutor,
-                builder: (_, _) => const RoutePlaceholderPage(
-                  title: 'Luyện tập & AI',
-                  issueRef: 'ISS-09 / ISS-10',
-                ),
+                builder: (_, _) => const RoleplayScenariosPage(),
               ),
             ],
           ),
@@ -246,6 +246,28 @@ GoRouter createAppRouter({
         ),
       ),
       GoRoute(path: AppRoutes.srs, builder: (_, _) => const SrsFlashcardPage()),
+      GoRoute(
+        path: AppRoutes.aiRoleplayChat,
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['scenarioId'] ?? '');
+          if (id == null || id <= 0) {
+            return AppScaffold(
+              title: 'Lỗi tham số',
+              body: AppErrorState(
+                title: 'Mã kịch bản không hợp lệ',
+                message: 'ID kịch bản Roleplay phải là số nguyên dương.',
+                retryLabel: 'Về danh sách kịch bản',
+                onRetry: () => context.go(AppRoutes.aiTutor),
+              ),
+            );
+          }
+          final extra = state.extra;
+          return RoleplayChatPage(
+            scenarioId: id,
+            initialScenario: extra is RoleplayScenario ? extra : null,
+          );
+        },
+      ),
       GoRoute(
         path: AppRoutes.missions,
         builder: (_, _) => const MissionsPage(),
