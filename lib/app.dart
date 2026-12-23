@@ -6,6 +6,7 @@ import 'config/routes/app_router.dart';
 import 'config/theme/app_theme.dart';
 import 'core/providers/core_providers.dart';
 import 'features/auth/presentation/providers/auth_provider.dart';
+import 'features/onboarding/presentation/providers/onboarding_provider.dart';
 
 /// Root widget for LingoTone AI Mobile wired with Riverpod and GoRouter.
 class LingoToneApp extends ConsumerStatefulWidget {
@@ -22,10 +23,11 @@ class _LingoToneAppState extends ConsumerState<LingoToneApp> {
   void initState() {
     super.initState();
     if (widget.autoRestoreSession) {
-      Future.microtask(() {
-        if (mounted) {
-          ref.read(authControllerProvider.notifier).restoreSession();
-        }
+      Future.microtask(() async {
+        if (!mounted) return;
+        await ref.read(onboardingControllerProvider.notifier).loadStatus();
+        if (!mounted) return;
+        await ref.read(authControllerProvider.notifier).restoreSession();
       });
     }
   }
