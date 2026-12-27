@@ -148,7 +148,8 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
         expect(find.text('Bài học HSK'), findsWidgets);
         expect(find.byType(NavigationBar), findsOneWidget);
 

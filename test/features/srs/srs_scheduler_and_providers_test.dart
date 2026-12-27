@@ -359,10 +359,13 @@ void main() {
         nextReviewAt: DateTime.utc(2026, 12, 23, 8, 5),
       );
 
+      final expectedNextReview = DateTime.now().toUtc().add(
+        const Duration(days: 2),
+      );
       final fakeRepo = _FakeSrsRepository()
         ..dueCards = [card1, card2]
         ..nextCardAfterReview = card2
-        ..nextReviewDate = DateTime.utc(2026, 12, 26, 8, 0)
+        ..nextReviewDate = expectedNextReview
         ..failReview = true;
       final fakeNotif = _FakeNotificationAdapter();
       final authCtrl = _MutableAuthController(
@@ -407,7 +410,7 @@ void main() {
       expect(afterOk.currentCard?.id, 2);
       expect(afterOk.reviewedCount, 1);
       expect(afterOk.totalXpGained, 5);
-      expect(fakeNotif.scheduledTimes, [DateTime.utc(2026, 12, 26, 8, 0)]);
+      expect(fakeNotif.scheduledTimes, [expectedNextReview]);
 
       // Logging out resets SRS session and cancels reminders.
       fakeRepo.dueCards = [];

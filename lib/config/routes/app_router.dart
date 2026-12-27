@@ -36,7 +36,6 @@ import '../../features/pronunciation/presentation/pages/pronunciation_practice_p
 import '../../features/srs/presentation/pages/srs_flashcard_page.dart';
 import '../../shared/widgets/app_error_state.dart';
 import '../../shared/widgets/app_scaffold.dart';
-import '../../shared/widgets/route_placeholder_page.dart';
 import 'app_routes.dart';
 
 /// Listenable bridge so a single [GoRouter] instance reacts to [AuthState] and [OnboardingState] changes.
