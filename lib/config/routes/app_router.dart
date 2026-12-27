@@ -10,13 +10,23 @@ import '../../features/ai_tutor/presentation/pages/hsk_estimator_page.dart';
 import '../../features/ai_tutor/presentation/pages/roleplay_chat_page.dart';
 import '../../features/ai_tutor/presentation/pages/roleplay_scenarios_page.dart';
 import '../../features/ai_tutor/presentation/pages/writing_coach_page.dart';
+import '../../features/auth/presentation/pages/forgot_password_page.dart';
+import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/auth_debug/google_oauth_debug_page.dart';
+import '../../features/character/presentation/pages/character_search_page.dart';
+import '../../features/quiz/presentation/pages/quiz_arena_page.dart';
+import '../../features/quiz/presentation/pages/quiz_play_page.dart';
 import '../../features/home/presentation/pages/achievements_page.dart';
+import '../../features/home/presentation/pages/dashboard_page.dart';
 import '../../features/home/presentation/pages/leaderboard_page.dart';
 import '../../features/home/presentation/pages/missions_page.dart';
 import '../../features/home/presentation/pages/profile_page.dart';
 import '../../features/home/presentation/pages/settings_page.dart';
+import '../../features/lessons/presentation/pages/hsk_levels_page.dart';
+import '../../features/lessons/presentation/pages/lesson_detail_page.dart';
+import '../../features/lessons/presentation/pages/lessons_list_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/onboarding/presentation/pages/splash_page.dart';
 import '../../features/onboarding/presentation/providers/onboarding_provider.dart';
@@ -26,7 +36,6 @@ import '../../features/pronunciation/presentation/pages/pronunciation_practice_p
 import '../../features/srs/presentation/pages/srs_flashcard_page.dart';
 import '../../shared/widgets/app_error_state.dart';
 import '../../shared/widgets/app_scaffold.dart';
-import '../../shared/widgets/route_placeholder_page.dart';
 import 'app_routes.dart';
 
 /// Listenable bridge so a single [GoRouter] instance reacts to [AuthState] and [OnboardingState] changes.
@@ -147,19 +156,14 @@ GoRouter createAppRouter({
         path: AppRoutes.onboarding,
         builder: (_, _) => const OnboardingPage(),
       ),
-      GoRoute(
-        path: AppRoutes.login,
-        builder: (_, _) => const RoutePlaceholderPage(
-          title: 'Đăng nhập',
-          issueRef: 'ISS-13',
-          subtitle:
-              'Giao diện đăng nhập chính thức sẽ được triển khai ở ISS-13.',
-        ),
-      ),
+      GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginPage()),
       GoRoute(
         path: AppRoutes.register,
-        builder: (_, _) =>
-            const RoutePlaceholderPage(title: 'Đăng ký', issueRef: 'ISS-13'),
+        builder: (_, _) => const RegisterPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (_, _) => const ForgotPasswordPage(),
       ),
       if (kDebugMode)
         GoRoute(
@@ -175,10 +179,7 @@ GoRouter createAppRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.dashboard,
-                builder: (_, _) => const RoutePlaceholderPage(
-                  title: 'Trang chủ Dashboard',
-                  issueRef: 'ISS-14',
-                ),
+                builder: (_, _) => const DashboardPage(),
               ),
             ],
           ),
@@ -186,10 +187,13 @@ GoRouter createAppRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.lessons,
-                builder: (_, _) => const RoutePlaceholderPage(
-                  title: 'Bài học HSK',
-                  issueRef: 'ISS-15',
-                ),
+                builder: (_, state) {
+                  final rawLevel = state.uri.queryParameters['level'];
+                  final level = rawLevel != null
+                      ? int.tryParse(rawLevel)
+                      : null;
+                  return LessonsListPage(initialHskLevel: level);
+                },
               ),
             ],
           ),
@@ -213,10 +217,7 @@ GoRouter createAppRouter({
       ),
       GoRoute(
         path: AppRoutes.hskLevels,
-        builder: (_, _) => const RoutePlaceholderPage(
-          title: 'Lộ trình HSK 1–6',
-          issueRef: 'ISS-15',
-        ),
+        builder: (_, _) => const HskLevelsPage(),
       ),
       GoRoute(
         path: AppRoutes.lessonDetail,
@@ -233,23 +234,32 @@ GoRouter createAppRouter({
               ),
             );
           }
-          return RoutePlaceholderPage(
-            title: 'Chi tiết bài học #$id',
-            issueRef: 'ISS-16',
-          );
+          return LessonDetailPage(lessonId: id);
         },
       ),
+      GoRoute(path: AppRoutes.quiz, builder: (_, _) => const QuizArenaPage()),
       GoRoute(
-        path: AppRoutes.quiz,
-        builder: (_, _) =>
-            const RoutePlaceholderPage(title: 'Quiz Arena', issueRef: 'ISS-17'),
+        path: AppRoutes.quizLesson,
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['lessonId'] ?? '');
+          if (id == null || id <= 0) {
+            return AppScaffold(
+              title: 'Lỗi tham số',
+              body: AppErrorState(
+                title: 'Mã bài Quiz không hợp lệ',
+                message: 'ID bài học phải là số nguyên dương.',
+                retryLabel: 'Về Quiz Arena',
+                onRetry: () => context.go(AppRoutes.quiz),
+              ),
+            );
+          }
+          return QuizPlayPage(lessonId: id);
+        },
       ),
+      GoRoute(path: AppRoutes.quiz, builder: (_, _) => const QuizArenaPage()),
       GoRoute(
         path: AppRoutes.character,
-        builder: (_, _) => const RoutePlaceholderPage(
-          title: 'Từ điển Hán tự',
-          issueRef: 'ISS-17',
-        ),
+        builder: (_, _) => const CharacterSearchPage(),
       ),
       GoRoute(path: AppRoutes.srs, builder: (_, _) => const SrsFlashcardPage()),
       GoRoute(

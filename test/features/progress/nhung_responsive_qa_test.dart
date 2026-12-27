@@ -13,7 +13,17 @@ import 'package:lingotone_mobile/features/onboarding/presentation/pages/onboardi
 import 'package:lingotone_mobile/features/progress/data/progress_models.dart';
 import 'package:lingotone_mobile/features/progress/presentation/pages/progress_page.dart';
 import 'package:lingotone_mobile/features/progress/presentation/providers/progress_providers.dart';
+import 'package:lingotone_mobile/features/srs/data/srs_providers.dart';
 import 'package:lingotone_mobile/features/srs/presentation/pages/srs_flashcard_page.dart';
+
+class _EmptySrsSessionNotifier extends SrsReviewSessionNotifier {
+  @override
+  Future<SrsSessionState> build() async => const SrsSessionState(
+    currentCard: null,
+    remainingDue: 0,
+    initialTotalDue: 0,
+  );
+}
 
 Widget _smallScreenWrap(Widget child, {List<dynamic> overrides = const []}) {
   return ProviderScope(
@@ -156,7 +166,14 @@ void main() {
     );
 
     testWidgets('SrsFlashcardPage renders empty state cleanly', (tester) async {
-      await tester.pumpWidget(_smallScreenWrap(const SrsFlashcardPage()));
+      await tester.pumpWidget(
+        _smallScreenWrap(
+          const SrsFlashcardPage(),
+          overrides: [
+            srsReviewSessionProvider.overrideWith(_EmptySrsSessionNotifier.new),
+          ],
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Chưa có thẻ SRS cần ôn tập'), findsOneWidget);
