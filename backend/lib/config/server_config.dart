@@ -27,7 +27,7 @@ class ServerConfig {
     required this.maxBodyBytes,
     this.googleClientId = '',
     this.geminiApiKey = '',
-    this.geminiModel = 'gemini-2.5-flash',
+    this.geminiModel = 'gemini-3.5-flash-lite',
     this.geminiBaseUrl = 'https://generativelanguage.googleapis.com',
     this.geminiTimeout = const Duration(seconds: 15),
     this.aiRateLimitMaxRequests = 30,
@@ -136,7 +136,7 @@ class ServerConfig {
       );
     }
 
-    final geminiModel = (env['GEMINI_MODEL'] ?? 'gemini-2.5-flash').trim();
+    final geminiModel = (env['GEMINI_MODEL'] ?? 'gemini-3.5-flash-lite').trim();
     final geminiBaseUrl =
         (env['GEMINI_BASE_URL'] ?? 'https://generativelanguage.googleapis.com')
             .trim();
@@ -156,7 +156,7 @@ class ServerConfig {
       maxBodyBytes: maxBodyBytes,
       googleClientId: (env['GOOGLE_CLIENT_ID'] ?? '').trim(),
       geminiApiKey: (env['GEMINI_API_KEY'] ?? '').trim(),
-      geminiModel: geminiModel.isEmpty ? 'gemini-2.5-flash' : geminiModel,
+      geminiModel: geminiModel.isEmpty ? 'gemini-3.5-flash-lite' : geminiModel,
       geminiBaseUrl: geminiBaseUrl.isEmpty
           ? 'https://generativelanguage.googleapis.com'
           : geminiBaseUrl,

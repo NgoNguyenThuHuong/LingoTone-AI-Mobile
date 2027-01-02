@@ -63,7 +63,7 @@ class CharacterDictionaryClient {
           'GET',
           ApiEndpoints.characters,
           queryParameters: {
-            if (trimmed.isNotEmpty) 'q': trimmed,
+            if (trimmed.isNotEmpty) 'search': trimmed,
             'page': 1,
             'pageSize': 30,
           },

@@ -47,14 +47,14 @@ class GeminiJsonResult {
 class GeminiService {
   GeminiService({
     required String apiKey,
-    String model = 'gemini-2.5-flash',
+    String model = 'gemini-3.5-flash-lite',
     String baseUrl = 'https://generativelanguage.googleapis.com',
     this.timeout = const Duration(seconds: 15),
     int maxRetries = 2,
     http.Client? httpClient,
     Future<void> Function(Duration duration)? delayFn,
   }) : _apiKey = apiKey.trim(),
-       _model = model.trim().isEmpty ? 'gemini-2.5-flash' : model.trim(),
+       _model = model.trim().isEmpty ? 'gemini-3.5-flash-lite' : model.trim(),
        _baseUrl = _stripTrailingSlash(
          baseUrl.trim().isEmpty
              ? 'https://generativelanguage.googleapis.com'

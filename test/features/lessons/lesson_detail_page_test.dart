@@ -66,7 +66,7 @@ class _FakeLessonDetailRepository implements LessonsRepository {
     CancelToken? cancelToken,
   }) async {
     if (onComplete != null) return onComplete!(lessonId);
-    return const LessonCompletionResult(xpEarned: 100, totalXp: 100, level: 1);
+    return const LessonCompletionResult(xpEarned: 50, totalXp: 50, level: 1);
   }
 
   @override
@@ -176,7 +176,7 @@ void main() {
     });
 
     testWidgets(
-      'switches between 3 tabs, speaks TTS, and completes lesson (+100 XP)',
+      'switches between 3 tabs, speaks TTS, and completes lesson (+50 XP)',
       (WidgetTester tester) async {
         final fakeEngine = _FakeTtsEngine();
         final ttsService = TtsService(engine: fakeEngine);
@@ -186,8 +186,8 @@ void main() {
           onComplete: (_) async {
             completed = true;
             return const LessonCompletionResult(
-              xpEarned: 100,
-              totalXp: 250,
+              xpEarned: 50,
+              totalXp: 200,
               level: 2,
             );
           },
@@ -225,10 +225,10 @@ void main() {
         expect(find.text('Gặp gỡ lần đầu'), findsOneWidget);
 
         // Complete button
-        await tester.tap(find.text('Hoàn thành bài học (+100 XP)'));
+        await tester.tap(find.text('Hoàn thành bài học (+50 XP)'));
         await tester.pumpAndSettle();
         expect(completed, isTrue);
-        expect(find.textContaining('+100 XP (Tổng: 250 XP)'), findsOneWidget);
+        expect(find.textContaining('+50 XP (Tổng: 200 XP)'), findsOneWidget);
       },
     );
 
