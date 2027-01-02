@@ -65,7 +65,7 @@ void main() {
         },
       );
       expect(defaultCfg.geminiApiKey, isEmpty);
-      expect(defaultCfg.geminiModel, 'gemini-2.5-flash');
+      expect(defaultCfg.geminiModel, 'gemini-3.5-flash-lite');
       expect(defaultCfg.geminiTimeout, const Duration(seconds: 15));
       expect(defaultCfg.aiRateLimitMaxRequests, 30);
       expect(defaultCfg.aiRateLimitWindow, const Duration(seconds: 60));

@@ -107,7 +107,7 @@ class LessonDetailPage extends ConsumerWidget {
                     child: AppButton(
                       label: isCompleted
                           ? 'Đã hoàn thành bài học'
-                          : 'Hoàn thành bài học (+100 XP)',
+                          : 'Hoàn thành bài học (+50 XP)',
                       icon: isCompleted
                           ? Icons.check_circle_outline
                           : Icons.workspace_premium_outlined,

@@ -256,7 +256,6 @@ GoRouter createAppRouter({
           return QuizPlayPage(lessonId: id);
         },
       ),
-      GoRoute(path: AppRoutes.quiz, builder: (_, _) => const QuizArenaPage()),
       GoRoute(
         path: AppRoutes.character,
         builder: (_, _) => const CharacterSearchPage(),
